@@ -22,14 +22,18 @@ HEADINGS = {
     "duties": "Responsibilities", "about the role": "Responsibilities",
     "required": REQUIRED, "required skills": REQUIRED, "requirements": REQUIRED,
     "minimum qualifications": REQUIRED, "must have": REQUIRED, "required qualifications": REQUIRED,
+    "must have skills": REQUIRED, "essential skills": REQUIRED, "minimum requirements": REQUIRED,
     "preferred": PREFERRED, "preferred skills": PREFERRED, "preferred qualifications": PREFERRED,
     "nice to have": PREFERRED, "bonus": PREFERRED, "desirable": PREFERRED,
+    "nice to have skills": PREFERRED, "desirable skills": PREFERRED,
     "skills": UNSPECIFIED, "qualifications": UNSPECIFIED,
     "experience": "Experience", "experience expectations": "Experience",
     "benefits": UNSPECIFIED, "about us": UNSPECIFIED,
 }
 EXPERIENCE = re.compile(r"\byears?\b|\bdegree\b|\bdiploma\b|\bcertif(?:icate|ication)\b|\blicen[cs]e\b|\bexperience\s+(?:with|in)\b", re.I)
-PREFER = re.compile(r"\b(?:preferred|nice[- ]to[- ]have|bonus|desirable|optional|not required)\b", re.I)
+PREFER = re.compile(r"\b(?:preferred|nice[- ]to[- ]have|bonus|desirable|optional)\b", re.I)
+NON_REQUIRED = re.compile(r"\bnot\s+(?:required|essential|mandatory)\b", re.I)
+RESPONSIBILITY = re.compile(r"^(?:help|develop|manage|prepare|maintain|support|build|coordinate|analyze|design|lead|deliver)\b", re.I)
 REQUIRE = re.compile(r"\b(?:required|must[- ]have|must know|minimum qualifications?|essential)\b", re.I)
 TRANSFER = {
     "SQL": [("Excel", "Tabular analysis may transfer. Show an example of writing a query.")],
@@ -56,20 +60,34 @@ class RoleAnalysis:
     questions: tuple[str, ...]
 
 
-def _segments(text: str):
+def posting_segments(text: str):
+    """Yield clause text with a priority grounded in clear wording."""
     section = UNSPECIFIED
-    for raw in re.split(r"[\n;•]+", text):
+    for raw in re.split(r"[\n;•]+|(?<![eE]\.[gG]\.)(?<![iI]\.[eE]\.)(?<=[.!?])\s+(?=[A-Z])", text):
         line = re.sub(r"^\s*(?:[-*]|\d+[.)])\s*", "", raw).strip()
         if not line:
             continue
         label, colon, body = line.partition(":")
-        heading = HEADINGS.get(label.strip().lower().rstrip("–-"))
-        if heading and (colon or not body and line.lower() in HEADINGS):
+        label = re.sub(r"[\s-]+", " ", label.strip().casefold().replace("’", "'")).rstrip(" –")
+        heading = HEADINGS.get(label)
+        if heading:
             section = heading
             line = body.strip() if colon else ""
         if not line:
             continue
-        priority = PREFERRED if PREFER.search(line) else REQUIRED if REQUIRE.search(line) else section
+        preferred = PREFER.search(line)
+        required = REQUIRE.search(NON_REQUIRED.sub("", line))
+        not_required = NON_REQUIRED.search(line)
+        if required and (preferred or not_required):
+            priority = UNSPECIFIED
+        elif preferred:
+            priority = PREFERRED
+        elif required:
+            priority = REQUIRED
+        elif not_required:
+            priority = UNSPECIFIED
+        else:
+            priority = section
         yield section, priority, line
 
 
@@ -148,8 +166,8 @@ def analyze_role(description: str, records: list[dict], resume: str = "") -> Rol
     expectations = []
     skills = {}
     rank = {UNSPECIFIED: 0, PREFERRED: 1, REQUIRED: 2}
-    for section, priority, line in _segments(description):
-        if section == "Responsibilities":
+    for section, priority, line in posting_segments(description):
+        if section == "Responsibilities" or section == UNSPECIFIED and RESPONSIBILITY.search(line):
             responsibilities.append(line)
         if section == "Experience" or EXPERIENCE.search(line):
             expectations.append(line)
@@ -211,7 +229,7 @@ def change_preview(original: str, proposed: str) -> str:
 
 def posting_details(description: str) -> dict[str, tuple[str, ...]]:
     sections = {}
-    for section, priority, line in _segments(description):
+    for section, priority, line in posting_segments(description):
         label = priority if priority in {REQUIRED, PREFERRED} else section
         sections.setdefault(label, []).append(line)
     return {label: tuple(dict.fromkeys(lines)) for label, lines in sections.items()}
@@ -229,4 +247,5 @@ def draft_from_evidence(kind: str, original: str, target: str = "") -> str:
         )
     if kind == "Professional summary":
         return "Relevant experience\n\n" + source
-    return source
+    lines = [line.strip().lstrip("•-* ").strip() for line in source.splitlines() if line.strip()]
+    return "\n".join(f"• {line}" for line in lines if line)

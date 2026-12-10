@@ -23,7 +23,7 @@ def materials(store, records, posting):
     st.caption("Automated suggestions are advisory. Review every draft for accuracy before you share it.")
     resume = st.text_area("Resume text to review", value=get_resume_text()[:12000], max_chars=12000, height=190)
     st.page_link(UPLOAD, label="Upload and review a resume")
-    st.page_link(MATCHER, label="Open the original job match demo")
+    st.page_link(MATCHER, label="Open Job Description Matcher")
     if st.button("Check resume structure"):
         if not resume.strip():
             st.warning("Paste resume text or review an upload first.")

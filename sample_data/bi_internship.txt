@@ -1,0 +1,12 @@
+Business Intelligence Intern
+Maple Market · fictional demo posting
+
+Responsibilities
+- Prepare weekly sales reports and summarize regional performance for a reporting team.
+
+Required skills
+- Python for preparing weekly reports
+- SQL for querying sales data
+- Excel for maintaining a reporting workbook
+- Power BI for building an interactive dashboard
+- Tableau for creating stakeholder reports

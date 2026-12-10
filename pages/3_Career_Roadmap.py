@@ -21,6 +21,8 @@ from modules.career_roadmap import (
     roadmap_to_markdown,
     summarize_progress,
 )
+from modules.occupation_catalog import OCCUPATIONS
+from modules.profession_ui import render_occupation_roadmap
 from modules.resume_session import completed_roadmap_tasks, confirmed_resume_skills, get_resume_text
 from modules.ui_common import render_skill_confirmation
 
@@ -247,6 +249,16 @@ def main() -> None:
     st.write("Choose a target role to see which skills to develop and what to build.")
 
     resume_text = get_resume_text()
+    occupation = st.query_params.get("occupation")
+    paths = ("SkillForge learning paths", "ESCO occupations")
+    mode = st.radio(
+        "Roadmap source", paths, horizontal=True,
+        index=int(occupation in OCCUPATIONS),
+    )
+    if mode == paths[1]:
+        render_occupation_roadmap(resume_text, occupation, demo=st.query_params.get("demo") == "1")
+        return
+
     if not resume_text.strip():
         st.info("Upload a resume on the Resume Upload page first. Then return here to build your roadmap.")
         st.page_link("pages/1_Resume_Upload.py", label="Go to Resume Upload", icon="📄")

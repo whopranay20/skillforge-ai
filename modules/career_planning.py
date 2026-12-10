@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from modules.career_evidence import DEMONSTRATED, PREFERRED, REQUIRED, compare_skills
+from modules.career_evidence import DEMONSTRATED, PREFERRED, REQUIRED, TRANSFERABLE, compare_skills
 from modules.career_roadmap import CAREER_PATHS, CORE, SKILL_PLANS
 
 
@@ -55,7 +55,7 @@ def discover_roles(records, resume=""):
     options = []
     for career in CAREERS.values():
         results = compare_skills(list(career.skills), records, resume)
-        related = [item.skill for item in results if item.status in (DEMONSTRATED, "Possible transferable match")]
+        related = [item.skill for item in results if item.status in (DEMONSTRATED, TRANSFERABLE)]
         interested = any(len(word) > 3 and word in f"{career.title} {career.summary}".casefold()
                          for word in interests.split())
         if related or interested:

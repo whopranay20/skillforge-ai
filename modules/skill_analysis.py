@@ -42,6 +42,7 @@ from __future__ import annotations
 import bisect
 import re
 from dataclasses import dataclass
+from collections.abc import Mapping
 from functools import lru_cache
 from typing import Dict, Iterable, List, Optional, Tuple
 
@@ -321,7 +322,9 @@ _WORDS_BEFORE_SKILL = r"(?:\s+[\w'\-+#/.]+){0,5}\s*$"
 
 _NOT_ONLY = re.compile(r"\bnot\s+only\b")
 _NEGATIVE = re.compile(
-    r"\b(?:no|not|never|without|zero|lack(?:s|ed|ing)?(?:\s+of)?)\b" + _WORDS_BEFORE_SKILL
+    r"\b(?:no|not|never|without|zero|lack(?:s|ed|ing)?(?:\s+of)?|"
+    r"(?:have|has|had|do|does|did|is|are|was|were|ca|wo|could|would|should)n['’]t)\b"
+    + _WORDS_BEFORE_SKILL
 )
 _HYPOTHETICAL = re.compile(
     r"\b(?:(?:want|wants|wanted|plan|plans|planned|planning|hope|hoping|looking|eager|"
@@ -329,6 +332,26 @@ _HYPOTHETICAL = re.compile(
     r"|interested\s+in"
     r"|(?:currently|now|still|am|i'm)\s+(?:learning|studying))\b" + _WORDS_BEFORE_SKILL
 )
+
+
+_ENROLLED = re.compile(
+    r"\b(?:enrolled|signed up|registered)\s+(?:in|for)\b" + _WORDS_BEFORE_SKILL
+)
+_COURSE_BEFORE = re.compile(
+    r"\b(?:completed|took|attended|finished)\b[^.!?;\n]{0,50}\b(?:course|training|class|module|tutorial)\b"
+    + _WORDS_BEFORE_SKILL
+)
+_COURSE_VERB = re.compile(r"\b(?:completed|took|attended|finished)\b" + _WORDS_BEFORE_SKILL)
+_COURSE_AFTER = re.compile(r"^\s+(?:course|training|class|module|tutorial)\b")
+
+
+def _training_only(text: str, hit: _Hit) -> bool:
+    before = _BOUNDARY.split(text[max(0, hit.start - 120):hit.start])[-1].lower()
+    after = text[hit.end:hit.end + 24].lower()
+    return bool(
+        _ENROLLED.search(before) or _COURSE_BEFORE.search(before)
+        or (_COURSE_VERB.search(before) and _COURSE_AFTER.match(after))
+    )
 
 
 def _context_flag(text: str, start: int) -> Optional[str]:
@@ -420,11 +443,18 @@ _REASON_MIXED = "Mentioned only in negative or learning contexts."
 _REASON_MISSING = "No mention found."
 
 
-def _analyze_skill(text: str, skill: str, headings: List[Tuple[int, str]]) -> SkillResult:
-    definition = SKILL_CATALOG.get(skill, SkillDefinition((skill,)))
+def _analyze_skill(
+    text: str, skill: str, headings: List[Tuple[int, str]], catalog: Mapping[str, SkillDefinition],
+    exclude_training_only: bool,
+) -> SkillResult:
+    definition = catalog.get(skill, SkillDefinition((skill,)))
 
     alias_hits = _find_hits(text, definition.aliases)
-    flagged = [(hit, _context_flag(text, hit.start)) for hit in alias_hits]
+    flagged = [
+        (hit, _context_flag(text, hit.start))
+        for hit in alias_hits
+        if not exclude_training_only or not _training_only(text, hit)
+    ]
 
     clean = [_make_evidence(text, h, None, headings) for h, f in flagged if f is None]
     if clean:
@@ -458,14 +488,21 @@ def _analyze_skill(text: str, skill: str, headings: List[Tuple[int, str]]) -> Sk
     return SkillResult(skill, MISSING, (), _REASON_MISSING)
 
 
-def analyze_skills(text: str, skills: Iterable[str], career: str = "") -> AnalysisResult:
+def analyze_skills(
+    text: str, skills: Iterable[str], career: str = "", *,
+    catalog: Mapping[str, SkillDefinition] | None = None,
+    exclude_training_only: bool = False,
+) -> AnalysisResult:
     """Classify each skill in ``skills`` against the resume ``text``.
 
     Skills missing from the catalog are matched on their own name only.
     """
     text = text or ""
     headings = _find_headings(text)
-    results = tuple(_analyze_skill(text, skill, headings) for skill in dict.fromkeys(skills))
+    definitions = SKILL_CATALOG if catalog is None else catalog
+    results = tuple(
+        _analyze_skill(text, skill, headings, definitions, exclude_training_only) for skill in dict.fromkeys(skills)
+    )
     return AnalysisResult(career, results)
 
 

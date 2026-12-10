@@ -1,0 +1,140 @@
+{
+  "release": "v1.2.0",
+  "locale": "en",
+  "attribution": "This service uses the ESCO classification of the European Commission.",
+  "source_url": "https://esco.ec.europa.eu/en/use-esco/use-esco-services-api/esco-web-service-api",
+  "reuse_url": "https://esco.ec.europa.eu/en/use-esco/download/privacy-statement",
+  "occupations": [
+    {
+      "name": "Data Analyst",
+      "label": "data analyst",
+      "uri": "http://data.europa.eu/esco/occupation/d3edb8f8-3a06-47a0-8fb9-9b212c006aa2",
+      "skills": [
+        {
+          "name": "Query languages",
+          "label": "query languages",
+          "uri": "http://data.europa.eu/esco/skill/9cf681c7-89ec-470c-b651-7fe03786f586",
+          "relationship": "essential",
+          "aliases": []
+        },
+        {
+          "name": "Data cleansing",
+          "label": "perform data cleansing",
+          "uri": "http://data.europa.eu/esco/skill/50b100ea-74fd-4706-99db-3e4ca55e51b8",
+          "relationship": "essential",
+          "aliases": [
+            "data cleaning",
+            "cleaned data"
+          ]
+        },
+        {
+          "name": "Data visualisation software",
+          "label": "data visualisation software",
+          "uri": "http://data.europa.eu/esco/skill/65e58886-bd1e-4c5b-8ca5-8d9b353c8aa1",
+          "relationship": "essential",
+          "aliases": [
+            "data visualization software"
+          ]
+        },
+        {
+          "name": "Report analysis results",
+          "label": "report analysis results",
+          "uri": "http://data.europa.eu/esco/skill/c544a9f3-5945-4b54-afed-de0697852817",
+          "relationship": "optional",
+          "aliases": [
+            "reporting analysis results"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sales Associate",
+      "label": "sales assistant",
+      "uri": "http://data.europa.eu/esco/occupation/9ba74e8a-c40c-4228-9998-eb3c7a5c11df",
+      "skills": [
+        {
+          "name": "Identify customer needs",
+          "label": "identify customer's needs",
+          "uri": "http://data.europa.eu/esco/skill/68698869-c13c-4563-adc7-118b7644f45d",
+          "relationship": "essential",
+          "aliases": [
+            "identify customer's needs",
+            "identifying customer needs",
+            "identified customer needs",
+            "customer needs assessment"
+          ]
+        },
+        {
+          "name": "Product selection guidance",
+          "label": "provide customer guidance on product selection",
+          "uri": "http://data.europa.eu/esco/skill/2b69525c-731c-4813-99a7-673fa5679d32",
+          "relationship": "essential",
+          "aliases": [
+            "provide customer guidance on product selection",
+            "guided customers on product selection"
+          ]
+        },
+        {
+          "name": "Operate cash register",
+          "label": "operate cash register",
+          "uri": "http://data.europa.eu/esco/skill/0cb013af-6dd9-4fb2-b34e-63dda1a5cf82",
+          "relationship": "essential",
+          "aliases": [
+            "operated a cash register",
+            "cash register operation"
+          ]
+        },
+        {
+          "name": "Active listening",
+          "label": "listen actively",
+          "uri": "http://data.europa.eu/esco/skill/a17286c5-238d-4f0b-bc24-29e9121345de",
+          "relationship": "optional",
+          "aliases": [
+            "listen actively",
+            "listened actively"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Graphic Designer",
+      "label": "graphic designer",
+      "uri": "http://data.europa.eu/esco/occupation/69bcbb0a-8d80-4ecd-b0a4-9adea2a40de2",
+      "skills": [
+        {
+          "name": "Graphic design",
+          "label": "graphic design",
+          "uri": "http://data.europa.eu/esco/skill/7fb699d9-182a-430e-b7a0-6d8ed05c284b",
+          "relationship": "essential",
+          "aliases": []
+        },
+        {
+          "name": "Follow a brief",
+          "label": "follow a brief",
+          "uri": "http://data.europa.eu/esco/skill/25f4c955-e429-44a6-98a7-7d8cb3b6b690",
+          "relationship": "essential",
+          "aliases": [
+            "followed a brief",
+            "followed a design brief"
+          ]
+        },
+        {
+          "name": "Design prototypes",
+          "label": "design prototypes",
+          "uri": "http://data.europa.eu/esco/skill/bacbfc27-4b5d-47de-8bfd-af5fa27562a2",
+          "relationship": "essential",
+          "aliases": [
+            "designed prototypes"
+          ]
+        },
+        {
+          "name": "Adobe Illustrator",
+          "label": "Adobe Illustrator",
+          "uri": "http://data.europa.eu/esco/skill/27b913f0-3c52-448b-ad27-fc6ef08fb326",
+          "relationship": "optional",
+          "aliases": []
+        }
+      ]
+    }
+  ]
+}

@@ -23,6 +23,7 @@ def render(store):
 
     with st.container(border=True):
         st.subheader("Welcome to your workspace")
+        st.page_link(MATCHER, label="Try demo", query_params={"demo": "1"})
         if current:
             st.caption("Current career goal")
             st.text(current["title"])
@@ -73,7 +74,7 @@ def render(store):
         st.page_link(OPPORTUNITIES, label="Analyze a job description")
         st.page_link(LEARNING, label="Explore Learning Hub")
         st.page_link(APPLICATIONS, label="Draft application materials")
-        st.page_link(MATCHER, label="Try the original 60% matcher demo")
+        st.page_link(MATCHER, label="Open Job Description Matcher")
 
 
 def render_dashboard():

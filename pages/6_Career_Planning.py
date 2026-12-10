@@ -119,8 +119,9 @@ def render(store):
         if target := st.query_params.get("target"):
             st.session_state["planning_target"] = target[:160]
         st.query_params.clear()
+    st.session_state.setdefault("planning_view", "Explore careers")
     view = st.segmented_control("Planning view", ("Explore careers", "Goals and milestones"),
-                                default="Explore careers", selection_mode="single", key="planning_view")
+                                selection_mode="single", key="planning_view")
     if view == "Goals and milestones":
         goals(store, records, get_resume_text())
         st.page_link(OPPORTUNITIES, label="Analyze or save a job description")

@@ -1,36 +1,145 @@
-from pathlib import Path
+"""Compare a job description with résumé evidence in the current workspace."""
 
 import streamlit as st
 
-from modules.career_roadmap import SKILL_PLANS
+from modules.career_evidence import PREFERRED, REQUIRED, posting_segments
+from modules.career_forms import LEARNING, MATCHER, UPLOAD
+from modules.job_matcher import UNCLEAR, JobMatch, confirm_posting_skill, match_job, preview_impact
+from modules.occupation_catalog import OCCUPATIONS, demo_text
+from modules.profession_ui import learning_preferences, render_esco_source, render_learning_steps, render_licensing
 from modules.resume_session import get_resume_text
-from modules.skill_analysis import SKILL_CATALOG, CONFIRMED, UNCERTAIN, analyze_skills, coverage_percent
 
-SAMPLE_DIR = Path(__file__).resolve().parents[1] / "sample_data"
 RESUME_INPUT = "comparison_resume"
 JOB_INPUT = "comparison_job"
-UPLOAD_PAGE = "pages/1_Resume_Upload.py"
+COMPARISON = "comparison_submitted"
+CONFIRMED_SKILLS = "comparison_confirmed_posting_skills"
 ANALYZER_PAGE = "pages/2_Skills_Analyzer.py"
 ROADMAP_PAGE = "pages/3_Career_Roadmap.py"
-LEARNING_PAGE = "pages/4_Learning_Hub.py"
 
 
-def load_sample() -> None:
-    st.session_state[RESUME_INPUT] = (SAMPLE_DIR / "resume.txt").read_text(encoding="utf-8")
-    st.session_state[JOB_INPUT] = (SAMPLE_DIR / "job_description.txt").read_text(encoding="utf-8")
+def render_match(result: JobMatch) -> None:
+    current = result.coverage
+    with st.container(border=True):
+        if current:
+            metric, detail = st.columns([1, 2], vertical_alignment="center")
+            metric.metric("Skill coverage", current.label)
+            with detail:
+                st.progress(current.percent, text=f"{current.evidenced} evidenced of {current.required} recognized required skills")
+        else:
+            st.info("Not enough information to score.")
+        st.caption(
+            "Skill coverage counts each recognized required skill once. Direct, positive résumé mentions count as evidence. "
+            "Preferred and unclear skills are shown for context."
+        )
+
+    for priority, title in ((REQUIRED, "Required skills"), (PREFERRED, "Preferred skills"), (UNCLEAR, "Unclear requirements")):
+        st.subheader(title)
+        rows = [
+            {
+                "Skill": item.skill,
+                "Job text": "\n".join(item.job_text),
+                "Skill source": item.source_id or ("Confirmed for this posting" if item.user_confirmed else "Local skill catalog"),
+                "Résumé evidence": item.resume_snippet or "Not evidenced in this résumé",
+            }
+            for item in result.skills if item.priority == priority
+        ]
+        if rows:
+            st.dataframe(rows, hide_index=True, width="stretch")
+        else:
+            st.caption("No recognized skills in this group.")
+
+    st.subheader("Preview Impact")
+    impact = preview_impact(result)
+    if impact is None:
+        if current is None:
+            st.info("Add clearly labeled required skills to check for a project opportunity.")
+        elif current.evidenced == current.required:
+            st.info("Your résumé provides evidence for every recognized required skill.")
+        else:
+            st.info("No portfolio project is available for the missing required skills in the local catalog.")
+        return
+    with st.container(border=True):
+        st.markdown(f"**{impact.title}**")
+        st.write(impact.deliverable)
+        before, after = st.columns(2)
+        before.metric("Current coverage", current.label)
+        after.metric("Hypothetical coverage", impact.hypothetical.label)
+        st.caption(
+            f"The hypothetical score assumes you complete the project and document your {impact.skill} work in the résumé. "
+            "Your current score reflects the résumé you compared. Enrollment and course completion do not add résumé evidence."
+        )
+
+
+def _required_gaps(result: JobMatch) -> tuple[str, ...]:
+    return tuple(
+        item.skill for item in result.skills
+        if item.priority == REQUIRED and item.resume_snippet is None
+    )
+
+
+def _review_phrases(job: str, result: JobMatch, confirmed: tuple[str, ...]) -> None:
+    recognized = {text for item in result.skills for text in item.job_text}
+    with st.expander("Review unfamiliar skill phrases"):
+        st.caption(
+            "Review the posting lines if a skill is missing. Copy the exact skill phrase from a line "
+            "to include it in this comparison. The posting supplies the priority and the résumé supplies the evidence."
+        )
+        rows = [
+            {
+                "Posting line": wording,
+                "Priority in posting": priority,
+                "Catalog recognition": "Has a recognized skill" if wording in recognized else "No recognized skill",
+            }
+            for _, priority, wording in posting_segments(job)
+        ]
+        if rows:
+            st.dataframe(rows, hide_index=True, width="stretch")
+        with st.form("confirm_posting_phrase", clear_on_submit=True):
+            phrase = st.text_input("Exact skill phrase", max_chars=100)
+            submitted = st.form_submit_button("Confirm posting skill")
+        if submitted:
+            try:
+                label = confirm_posting_skill(phrase, job, confirmed)
+            except ValueError as exc:
+                st.warning(str(exc))
+            else:
+                st.session_state[CONFIRMED_SKILLS] = (*confirmed, label)
+                st.rerun()
+        if confirmed:
+            st.caption("Confirmed for this comparison")
+            st.text(", ".join(confirmed))
+            if st.button("Clear confirmed posting skills"):
+                st.session_state[CONFIRMED_SKILLS] = ()
+                st.rerun()
 
 
 def render_job_matcher() -> None:
-    st.set_page_config(page_title="SkillForge AI", page_icon="S", layout="wide")
+    st.set_page_config(page_title="Job Description Matcher | SkillForge AI", page_icon="S", layout="wide")
+    st.title("Job Description Matcher")
 
-    st.title("Job Matcher")
-    st.write("Compare your resume with a job description and get a short plan for the skills to develop.")
+    country, language = learning_preferences("matcher")
+    if st.query_params.get("demo") == "1":
+        name = st.selectbox("Demo occupation", list(OCCUPATIONS), key="matcher_demo_occupation")
+        st.caption("Fictional demo résumé and job posting.")
+        resume, job = demo_text(name)
+        result = match_job(resume, job)
+        render_esco_source(OCCUPATIONS[name])
+        render_match(result)
+        render_learning_steps(_required_gaps(result), language)
+        with st.expander("View fictional résumé and posting"):
+            st.text(resume)
+            st.text(job)
+        st.page_link(ROADMAP_PAGE, label="Open occupation roadmap", query_params={"occupation": name, "demo": "1"})
+        st.page_link(MATCHER, label="Compare your own résumé")
+        return
+
+    st.write("Compare a job description with your reviewed résumé or paste text below.")
     reviewed_resume = get_resume_text()
     upload_label = "Review uploaded resume" if reviewed_resume.strip() else "Upload a PDF or DOCX resume"
     with st.container(horizontal=True, vertical_alignment="center"):
-        st.button("Load sample", on_click=load_sample)
-        st.page_link(UPLOAD_PAGE, label=upload_label)
-        st.page_link(LEARNING_PAGE, label="Explore Learning Hub")
+        st.page_link(MATCHER, label="Try demo", query_params={"demo": "1"})
+        st.page_link(UPLOAD, label=upload_label)
+        st.page_link(LEARNING, label="Explore Learning Hub")
 
     st.session_state.setdefault(RESUME_INPUT, reviewed_resume)
     with st.form("job_comparison"):
@@ -39,76 +148,39 @@ def render_job_matcher() -> None:
         right.text_area(
             "Job description",
             key=JOB_INPUT,
-            placeholder="Paste the job description, including skills and qualifications",
+            placeholder="Paste the posting with its required and preferred skills",
             height=240,
         )
         submitted = st.form_submit_button("Compare skills", type="primary")
+    if submitted:
+        resume_text = st.session_state[RESUME_INPUT]
+        job_text = st.session_state[JOB_INPUT]
+        previous = st.session_state.get(COMPARISON)
+        if previous is None or previous[1] != job_text:
+            st.session_state[CONFIRMED_SKILLS] = ()
+        if not resume_text.strip() or not job_text.strip():
+            st.session_state.pop(COMPARISON, None)
+            st.warning("Enter both a resume and a job description to compare skills.")
+            return
+        st.session_state[COMPARISON] = (resume_text, job_text)
 
-    if not submitted:
-        st.stop()
-
-    resume_text = st.session_state[RESUME_INPUT]
-    job_text = st.session_state[JOB_INPUT]
-    if not resume_text.strip() or not job_text.strip():
-        st.warning("Enter both a resume and a job description to compare skills.")
-        st.stop()
-
-    job_skills = [result.skill for result in analyze_skills(job_text, SKILL_CATALOG).confirmed]
-    if not job_skills:
-        st.warning("No skills from the SkillForge catalog were found in the job description.")
-        st.stop()
-
-    analysis = analyze_skills(resume_text, job_skills)
-    matched = analysis.confirmed
-    gaps = [result for result in analysis.results if result.status != CONFIRMED]
-    total = len(job_skills)
-    score = coverage_percent(len(matched), total)
-
-    with st.container(border=True):
-        score_column, detail_column = st.columns([1, 3], vertical_alignment="center")
-        score_column.metric("Match score", f"{score}%")
-        with detail_column:
-            st.progress(score, text=f"{len(matched)} of {total} skills matched")
-            st.caption(
-                "Matched skills divided by the distinct catalog skills found in the job description, "
-                "multiplied by 100 and rounded. Aliases count as the same skill."
-            )
-
-    left, right = st.columns(2)
-    with left:
-        st.subheader("Matched skills")
-        if not matched:
-            st.write("No matching skills found.")
-        for result in matched:
-            with st.expander(result.skill):
-                for evidence in result.evidence:
-                    st.text(evidence.snippet)
-
-    with right:
-        st.subheader("Missing skills")
-        if not gaps:
-            st.write("All detected job skills matched.")
-        for result in gaps:
-            st.markdown(f"**{result.skill}**")
-            if result.status == UNCERTAIN:
-                st.caption(result.reason)
-
-    if gaps:
-        st.subheader("What to practice next")
-        for result in gaps[:3]:
-            st.markdown(f"**Practice {result.skill}**")
-            plan = SKILL_PLANS.get(result.skill)
-            if plan:
-                st.write(f"{plan.objective} {plan.practical_task}")
-            else:
-                st.write("Learn the basics, then build a small project that demonstrates this skill.")
-
+    comparison = st.session_state.get(COMPARISON)
+    if comparison is None:
+        return
+    resume_text, job_text = comparison
+    confirmed = st.session_state.get(CONFIRMED_SKILLS, ())
+    result = match_job(resume_text, job_text, confirmed=confirmed)
+    licensing_flag = render_licensing(job_text, country)
+    render_match(result)
+    _review_phrases(job_text, result, confirmed)
+    render_learning_steps(_required_gaps(result), language, licensing_flag=licensing_flag)
+    render_esco_source()
     if reviewed_resume.strip() == resume_text.strip():
         with st.container(horizontal=True):
             st.page_link(ANALYZER_PAGE, label="Analyze reviewed resume")
             st.page_link(ROADMAP_PAGE, label="Build a career roadmap")
     else:
-        st.page_link(UPLOAD_PAGE, label="Upload a resume for skill analysis and a career roadmap")
+        st.page_link(UPLOAD, label="Upload a resume for skill analysis and a career roadmap")
 
 
 render_job_matcher()
