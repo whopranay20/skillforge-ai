@@ -1,0 +1,10 @@
+Junior Data Analyst
+
+Help the reporting team prepare weekly summaries and explain trends.
+
+Required skills
+- Python
+- SQL
+- Excel
+- Statistics
+- Data Visualization

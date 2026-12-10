@@ -1,0 +1,10 @@
+Jordan Lee
+Junior reporting assistant
+
+Skills
+Python, SQL, Excel
+
+Experience
+Automated weekly reports with Python.
+Wrote SQL queries to summarize sales by region.
+Maintained an Excel workbook for monthly reporting.

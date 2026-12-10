@@ -6,8 +6,8 @@ handles widgets and session state.
 Session-state keys (non-widget keys survive page navigation):
     resume_text         The reviewed/edited text. LATER STAGES SHOULD READ THIS KEY.
     resume_extraction   The ExtractionResult from the last successful upload.
-    resume_source_digest  SHA-256 of the last processed upload, so Streamlit
-                        reruns do not re-extract (and overwrite the user's edits).
+    resume_source_digest  SHA-256 of the last processed upload.
+    resume_source_name    Filename of the last processed upload.
     resume_error        Error message for the current upload, if any.
 
 Privacy: the uploaded bytes are held only in a local variable while extracting.
@@ -28,12 +28,13 @@ from modules.document_processing import (
     ExtractionResult,
     process_resume,
 )
+from modules.resume_session import RESUME_TEXT_KEY, clear_resume_session, set_resume_text
 
 logger = logging.getLogger(__name__)
 
-RESUME_TEXT_KEY = "resume_text"
 _K_RESULT = "resume_extraction"
 _K_DIGEST = "resume_source_digest"
+_K_FILENAME = "resume_source_name"
 _K_ERROR = "resume_error"
 _K_WIDGET = "resume_text_widget"  # widget state is dropped when the page is left
 _K_UPLOADER_N = "resume_uploader_n"  # bumping this resets the file uploader
@@ -43,15 +44,22 @@ _K_UPLOADER_N = "resume_uploader_n"  # bumping this resets the file uploader
 # State helpers
 # --------------------------------------------------------------------------- #
 def _reset_resume_state() -> None:
-    """Forget the current resume (text, result, error, digest)."""
-    for key in (RESUME_TEXT_KEY, _K_RESULT, _K_DIGEST, _K_ERROR, _K_WIDGET):
+    """Clear the upload and any decisions tied to it."""
+    clear_resume_session()
+    for key in (_K_RESULT, _K_DIGEST, _K_FILENAME, _K_ERROR, _K_WIDGET):
         st.session_state.pop(key, None)
 
 
-def _remove_resume() -> None:
+def remove_reviewed_resume() -> None:
     """Callback for the 'Remove' button: clear data and reset the uploader."""
     _reset_resume_state()
     st.session_state[_K_UPLOADER_N] = st.session_state.get(_K_UPLOADER_N, 0) + 1
+
+
+def _clear_removed_upload(key: str) -> None:
+    """Clear the reviewed resume when the user empties the file picker."""
+    if st.session_state.get(key) is None:
+        _reset_resume_state()
 
 
 def _reset_text_to_extraction() -> None:
@@ -59,13 +67,14 @@ def _reset_text_to_extraction() -> None:
     result = st.session_state.get(_K_RESULT)
     if result is not None:
         st.session_state[_K_WIDGET] = result.text
-        st.session_state[RESUME_TEXT_KEY] = result.text
+        set_resume_text(result.text)
 
 
 def _handle_new_upload(filename: str, data: bytes, digest: str) -> None:
     """Run extraction for a newly uploaded file and store the outcome."""
     _reset_resume_state()
     st.session_state[_K_DIGEST] = digest
+    st.session_state[_K_FILENAME] = filename
     try:
         with st.spinner("Extracting text..."):
             result = process_resume(filename, data)
@@ -81,7 +90,7 @@ def _handle_new_upload(filename: str, data: bytes, digest: str) -> None:
         return
 
     st.session_state[_K_RESULT] = result
-    st.session_state[RESUME_TEXT_KEY] = result.text
+    set_resume_text(result.text)
     st.session_state[_K_WIDGET] = result.text
 
 
@@ -118,7 +127,7 @@ def _render_review_panel(result: ExtractionResult) -> None:
         key=_K_WIDGET,
         height=450,
     )
-    st.session_state[RESUME_TEXT_KEY] = edited
+    set_resume_text(edited)
 
     if not edited.strip():
         st.warning("The text box is empty. Use 'Restore extracted text' or upload your resume again.")
@@ -132,7 +141,7 @@ def _render_review_panel(result: ExtractionResult) -> None:
     )
     right.button(
         "Remove resume data",
-        on_click=_remove_resume,
+        on_click=remove_reviewed_resume,
         help="Clears the resume from this session and resets the uploader.",
     )
 
@@ -156,14 +165,19 @@ def render_resume_upload_page() -> None:
     uploaded = st.file_uploader(
         "Choose a resume file",
         key=uploader_key,
+        on_change=_clear_removed_upload,
+        args=(uploader_key,),
         help=f"PDF or DOCX, up to {MAX_FILE_SIZE_MB} MB. Scanned (image-only) PDFs are not supported.",
     )
 
     if uploaded is not None:
         data = uploaded.getvalue()
         digest = hashlib.sha256(data).hexdigest()
-        if digest != st.session_state.get(_K_DIGEST):
+        previous_name = st.session_state.get(_K_FILENAME, uploaded.name)
+        if digest != st.session_state.get(_K_DIGEST) or uploaded.name != previous_name:
             _handle_new_upload(uploaded.name, data, digest)
+        else:
+            st.session_state[_K_FILENAME] = uploaded.name
         error = st.session_state.get(_K_ERROR)
         if error:
             st.error(error)

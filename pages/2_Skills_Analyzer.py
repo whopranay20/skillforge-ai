@@ -1,6 +1,8 @@
 import streamlit as st
 
+from modules.resume_session import confirmed_resume_skills, get_resume_text
 from modules.skill_analysis import CAREER_SKILLS, SKILL_CATALOG, analyze_resume, coverage_percent
+from modules.ui_common import render_skill_confirmation
 
 st.set_page_config(
     page_title="Skills Analyzer | SkillForge AI",
@@ -15,7 +17,7 @@ st.write(
 )
 
 # Resume text comes from the reviewed text on the Resume Upload page.
-resume_text = st.session_state.get("resume_text", "")
+resume_text = get_resume_text()
 
 if not resume_text.strip():
     st.info(
@@ -34,11 +36,9 @@ career = st.selectbox(
 analysis = analyze_resume(resume_text, career)
 total = len(analysis.results)
 
-# Uncertain skills the user has chosen to count (the widget is drawn further
-# down; its value from the previous run is available here via its key).
-confirm_key = f"confirm_{career}"
 uncertain_names = [r.skill for r in analysis.uncertain]
-user_confirmed = [s for s in st.session_state.get(confirm_key, []) if s in uncertain_names]
+confirmed = confirmed_resume_skills()
+user_confirmed = [name for name in uncertain_names if name in confirmed]
 still_uncertain = [r for r in analysis.uncertain if r.skill not in user_confirmed]
 
 counted = len(analysis.confirmed) + len(user_confirmed)
@@ -96,12 +96,7 @@ if analysis.uncertain:
     for result in analysis.uncertain:
         st.write(f"**{result.skill}**: {result.reason}")
         show_evidence(result)
-    st.multiselect(
-        "Count these as skills I have",
-        options=uncertain_names,
-        key=confirm_key,
-        help="Only tick skills you can honestly demonstrate, for example in an interview.",
-    )
+    render_skill_confirmation(uncertain_names, key=f"confirm_{career}")
 
 with st.expander("Full breakdown (table)"):
     labels = {
@@ -114,7 +109,7 @@ with st.expander("Full breakdown (table)"):
         status = "Confirmed by you" if result.skill in user_confirmed else labels[result.status]
         detail = result.evidence[0].snippet if result.evidence else result.reason
         rows.append({"Skill": result.skill, "Status": status, "Evidence / note": detail})
-    st.dataframe(rows, use_container_width=True, hide_index=True)
+    st.dataframe(rows, width="stretch", hide_index=True)
 
 with st.expander("How is this calculated?"):
     st.markdown(
