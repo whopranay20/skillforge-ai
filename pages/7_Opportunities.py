@@ -2,7 +2,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from modules.career_evidence import DEMONSTRATED, PREFERRED, REQUIRED, TRANSFERABLE, analyze_role, posting_details
+from modules.career_evidence import DEMONSTRATED, PREFERRED, REQUIRED, TRANSFERABLE, UNSPECIFIED, analyze_role, posting_details
 from modules.career_forms import (
     APPLICATIONS, Field, PLANNING, STAGES, editor, show_lines, workspace_page
 )
@@ -35,7 +35,7 @@ def analysis_view(text, records):
     st.subheader("What the role appears to involve")
     show_lines(result.responsibilities[:5], "The posting has no clearly labeled responsibilities. Read the original description for context.")
     with st.expander("Requirements and experience as written"):
-        for label in (REQUIRED, PREFERRED):
+        for label in (REQUIRED, PREFERRED, UNSPECIFIED):
             st.markdown(f"**{label}**")
             show_lines(sections.get(label, ()), "No statements were clearly labeled with this priority.")
         st.markdown("**Experience expectations**")

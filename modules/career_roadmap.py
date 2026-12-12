@@ -226,7 +226,7 @@ class Roadmap:
     phases: Tuple[PhasePlan, ...]  # always four
     start_here: Tuple[RoadmapItem, ...]
     projects: Tuple[ProjectRecommendation, ...]
-    coverage: int  # percent of required skills that are counted as present
+    coverage: int  # percent of target skills that are counted as present
 
     @property
     def total_skills(self) -> int:

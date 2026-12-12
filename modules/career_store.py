@@ -10,6 +10,7 @@ import sqlite3
 from contextlib import closing, contextmanager
 from datetime import datetime
 from pathlib import Path
+from threading import RLock
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,16 +23,29 @@ class WorkspaceError(ValueError):
 
 
 class Workspace:
-    def __init__(self, path: Path | None = None):
+    def __init__(self, path: Path | None = None, *, session_only: bool = False):
         data_dir = Path(os.environ.get("SKILLFORGE_DATA_DIR", ROOT / "private_data"))
-        self.path = path if path is not None else data_dir / "career.sqlite3"
+        self.path = None if session_only else (path if path is not None else data_dir / "career.sqlite3")
+        self._session_db = None
+        self._session_lock = RLock()
+
+    @contextmanager
+    def _open(self, *, write: bool):
+        if self.path is None:
+            with self._session_lock:
+                if self._session_db is None:
+                    self._session_db = sqlite3.connect(":memory:", check_same_thread=False)
+                yield self._session_db
+            return
+        if write:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+        with closing(sqlite3.connect(self.path, timeout=5)) as connection:
+            yield connection
 
     @contextmanager
     def _connection(self, *, write: bool = False):
         try:
-            if write:
-                self.path.parent.mkdir(parents=True, exist_ok=True)
-            with closing(sqlite3.connect(self.path, timeout=5)) as connection, connection:
+            with self._open(write=write) as connection, connection:
                 if write:
                     connection.execute("PRAGMA secure_delete = ON")
                     connection.execute(
@@ -44,7 +58,7 @@ class Workspace:
             raise WorkspaceError("The local workspace could not be opened or saved. Check the data folder.") from error
 
     def records(self, kind: str | None = None) -> list[dict]:
-        if not self.path.exists():
+        if self.path is not None and not self.path.exists():
             return []
         with self._connection() as connection:
             table = connection.execute(
@@ -90,7 +104,7 @@ class Workspace:
         return [row[1] for row in prepared]
 
     def delete(self, kind: str, record_id: str) -> None:
-        if not self.path.exists():
+        if self.path is not None and not self.path.exists():
             return
         with self._connection(write=True) as connection:
             connection.execute("DELETE FROM records WHERE kind=? AND id=?", (kind, record_id))
@@ -101,7 +115,7 @@ class Workspace:
                 )
 
     def reset(self) -> None:
-        if self.path.exists():
+        if self.path is None or self.path.exists():
             with self._connection(write=True) as connection:
                 connection.execute("DELETE FROM records")
 

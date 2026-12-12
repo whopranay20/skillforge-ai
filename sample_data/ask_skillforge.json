@@ -1,0 +1,128 @@
+{
+  "checked_on": "2026-12-12",
+  "discovery": {
+    "label": "European Commission · Erasmus Mundus Catalogue",
+    "url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en"
+  },
+  "student_work": {
+    "Finland": {
+      "label": "Finnish Immigration Service · Work and internships during studies",
+      "url": "https://migri.fi/en/information-for-students"
+    },
+    "Belgium": {
+      "label": "European Commission · Student in Belgium",
+      "url": "https://home-affairs.ec.europa.eu/policies/migration-and-asylum/eu-immigration-portal/student-belgium_en?prefLang=nl"
+    },
+    "United Kingdom": {
+      "label": "GOV.UK · Student visa and work conditions",
+      "url": "https://www.gov.uk/student-visa"
+    },
+    "Canada": {
+      "label": "Immigration, Refugees and Citizenship Canada · Off-campus work",
+      "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/work/work-off-campus.html"
+    },
+    "Australia": {
+      "label": "Australian Department of Home Affairs · Work restrictions",
+      "url": "https://immi.homeaffairs.gov.au/visas/working-in-australia/work-rights-and-exploitation/work-restrictions/"
+    }
+  },
+  "programmes": [
+    {
+      "title": "Engineering of Data-intensive Intelligent Software Systems (EDISS)",
+      "intake": "2027–2029, starting August 2027",
+      "fields": [
+        "Data science",
+        "Data analytics",
+        "Computer science",
+        "Software engineering",
+        "Artificial intelligence"
+      ],
+      "countries": [
+        "Finland",
+        "Sweden",
+        "Spain",
+        "Italy"
+      ],
+      "study_path": "First year at Åbo Akademi University in Finland. Second-year mobility options include Sweden, Spain and Italy.",
+      "focus": "Combines data science and software engineering, with project work and a second-year specialisation.",
+      "requirements": "Accredited bachelor’s or equivalent of at least 180 ECTS in computer science, software engineering or a related field. Check course prerequisites and the programme’s English test or exemption rules.",
+      "application_documents": "For a degree in progress, submit a current transcript and an official statement listing outstanding coursework and the expected graduation date. The consortium also lists English proof and other application documents.",
+      "deadlines": "Scholarship application due 12 January 2027 at 15:00 Helsinki time. The admissions page lists 19 January 2027 at 23:59 Helsinki time for updates to submitted enclosures. Conditional admits must provide final degree documents by 30 July 2027 at 15:00 Helsinki time. The admissions page and intake announcement list different April dates for self-funded applications. Confirm that date before planning.",
+      "funding": "Participation costs are €9,000 per year when self-funded. For this intake the published Erasmus Mundus award covers participation costs, includes €1,400 per month for up to 24 months and includes health insurance. The consortium also lists separate awards and fee waivers.",
+      "minimum_annual_fee_eur": 9000,
+      "maximum_annual_fee_eur": 9000,
+      "award_deadline": "2027-01-12",
+      "degree_proof_deadline": "2027-07-30",
+      "verify": "Check that your institution can provide the final academic documents by the deadline. Confirm how your transcript, English proof and country-specific documents are assessed.",
+      "links": [
+        {
+          "label": "EDISS official admissions calendar",
+          "url": "https://www.master-ediss.eu/admission/"
+        },
+        {
+          "label": "EDISS official admission and degree requirements",
+          "url": "https://www.master-ediss.eu/admission-requirements/"
+        },
+        {
+          "label": "EDISS 2027–2029 application rounds",
+          "url": "https://www.master-ediss.eu/upcoming-application-rounds-ediss-intake-7/"
+        },
+        {
+          "label": "EDISS official scholarships and fees",
+          "url": "https://www.master-ediss.eu/scholarship/"
+        },
+        {
+          "label": "EDISS programme and mobility tracks",
+          "url": "https://www.master-ediss.eu/second-year-specializations/"
+        }
+      ]
+    },
+    {
+      "title": "Data Engineering and Artificial Intelligence (DEAI)",
+      "intake": "2027–2029",
+      "fields": [
+        "Data engineering",
+        "Data science",
+        "Data analytics",
+        "Computer science",
+        "Artificial intelligence"
+      ],
+      "countries": [
+        "Belgium",
+        "Spain",
+        "Austria",
+        "Italy",
+        "France"
+      ],
+      "study_path": "Joint programme with partners in Belgium, Spain, Austria, Italy and France. Confirm which mobility route is available for your intake.",
+      "focus": "Focuses on data engineering and AI in a joint programme with international mobility.",
+      "requirements": "Accredited bachelor’s equivalent to 180 ECTS, preferably with a computing background. Published guidance lists B2 English and programme-specific rules on degree recognition.",
+      "application_documents": "Applicants in their final bachelor’s year can apply before receiving their diploma. Check the official application manual for provisional documents and proof requirements for the grant round.",
+      "deadlines": "Full grant application due 11 January 2027 at 11:00 UTC. Reference letters are due 18 January 2027. Confirm the final degree-proof deadline for the grant round with the programme. The separate self-funded application deadlines are 15 May 2027 for non-EU applicants and 30 May for EU applicants.",
+      "funding": "The published full scholarship covers participation costs and includes a €1,400 monthly stipend for up to 24 months. Partial awards do not include a stipend. Self-funded participation fees depend on the fee category.",
+      "minimum_annual_fee_eur": null,
+      "maximum_annual_fee_eur": null,
+      "award_deadline": "2027-01-11",
+      "degree_proof_deadline": null,
+      "verify": "Confirm the final-degree document date for the grant round and whether your transcript and English evidence meet the current rules.",
+      "links": [
+        {
+          "label": "DEAI official admission and 2027 deadlines",
+          "url": "https://deai.ulb.be/home/students/admission/"
+        },
+        {
+          "label": "DEAI official fees and scholarships",
+          "url": "https://deai.ulb.be/home/students/tuition-fees-scholarships/"
+        },
+        {
+          "label": "DEAI official course structure",
+          "url": "https://deai.ulb.be/home/master-programme/course-content/"
+        }
+      ]
+    }
+  ],
+  "study_work_directory": {
+    "label": "European Commission · Immigration Portal for students",
+    "url": "https://home-affairs.ec.europa.eu/policies/migration-and-asylum/eu-immigration-portal_en"
+  }
+}

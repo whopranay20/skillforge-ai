@@ -58,7 +58,7 @@ def _task_checkbox(career: str, task_id: str, label: str, completed: set[str]) -
 
 def _render_summary(roadmap: Roadmap, percent: int) -> None:
     col1, col2, col3, col4, col5 = st.columns(5)
-    col1.metric("Resume coverage", f"{roadmap.coverage}%", help="Required skills counted as present, divided by all required skills.")
+    col1.metric("Resume coverage", f"{roadmap.coverage}%", help="Skills found or confirmed by you, divided by all target skills in this roadmap.")
     col2.metric("Skills found", len(roadmap.have_items))
     col3.metric("Needs your review", len(roadmap.verify_items))
     col4.metric("Missing", len(roadmap.missing_items))
@@ -78,7 +78,7 @@ def _render_overview(career: str, roadmap: Roadmap) -> None:
                 st.write(item.objective)
     else:
         st.success(
-            "Based on your resume, no required skills need work for this career. "
+            "Based on your resume, no target skills need work for this career. "
             "Head to the Career readiness and Projects tabs to turn your skills into evidence."
         )
 
@@ -91,7 +91,7 @@ def _render_overview(career: str, roadmap: Roadmap) -> None:
                 note = " (confirmed by you)" if item.status == STATUS_USER_CONFIRMED else ""
                 st.write(f"• {item.skill}{note}")
         else:
-            st.write("No required skills were found yet.")
+            st.write("No target skills were found yet.")
     with col_verify:
         st.markdown("##### ⚠️ Needs your review")
         unconfirmed = roadmap.verify_items
@@ -106,7 +106,7 @@ def _render_overview(career: str, roadmap: Roadmap) -> None:
             for item in roadmap.missing_items:
                 st.write(f"• {item.skill} ({item.priority} priority)")
         else:
-            st.write("No required skills are missing.")
+            st.write("No target skills are missing.")
 
     uncertain_skills = [
         item.skill for item in roadmap.items if item.status in (STATUS_VERIFY, STATUS_USER_CONFIRMED)
@@ -124,7 +124,7 @@ def _render_overview(career: str, roadmap: Roadmap) -> None:
     with st.expander("How is this roadmap generated?"):
         st.markdown(
             "The roadmap uses the same skill matcher as the Skills Analyzer.\n\n"
-            "- **Status:** each required skill is *found*, *needs review* (mentioned only indirectly, "
+            "- **Status:** each target skill is *found*, *needs review* (mentioned only indirectly, "
             "negatively or as a learning goal) or *missing*.\n"
             "- **Priority:** importance (core 3, important 2, supporting 1) plus 1 if another unfinished skill "
             "depends on it. A score of 3 or more is High, 2 is Medium, 1 is Low.\n"

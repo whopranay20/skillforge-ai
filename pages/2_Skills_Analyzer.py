@@ -1,5 +1,6 @@
 import streamlit as st
 
+from modules.ask_skillforge_ui import render_ask_skillforge
 from modules.resume_session import confirmed_resume_skills, get_resume_text
 from modules.skill_analysis import CAREER_SKILLS, SKILL_CATALOG, analyze_resume, coverage_percent
 from modules.ui_common import render_skill_confirmation
@@ -143,3 +144,5 @@ if missing:
             f"• Learn {result.skill} and build a small project that "
             "demonstrates it."
         )
+
+render_ask_skillforge(get_resume_text, prefix="ask_analyzer")

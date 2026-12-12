@@ -282,7 +282,7 @@ class AnalysisResult:
 # --------------------------------------------------------------------------- #
 # Pattern building
 # --------------------------------------------------------------------------- #
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=4096)
 def _term_pattern(term: str) -> "re.Pattern[str]":
     """Whole-word pattern for ``term`` (spaces/hyphens interchangeable)."""
     tokens = [re.escape(t) for t in re.split(r"[\s\-]+", term.strip()) if t]

@@ -5,6 +5,11 @@ import streamlit as st
 from modules.skill_analysis import analyze_skills
 
 RESUME_TEXT_KEY = "resume_text"
+MATCH_RESUME_LIMIT = 30000
+MATCH_RESUME_INPUT = "comparison_resume"
+MATCH_JOB_INPUT = "comparison_job"
+MATCH_SUBMITTED = "comparison_submitted"
+MATCH_CONFIRMED_SKILLS = "comparison_confirmed_posting_skills"
 _CONFIRMATIONS_KEY = "resume_skill_confirmations"
 _PROGRESS_KEY = "resume_roadmap_progress"
 
@@ -43,6 +48,13 @@ def set_resume_text(text: str) -> None:
             if result.evidence == prior_evidence[result.skill]
         }
 
+    submitted = st.session_state.get(MATCH_SUBMITTED)
+    previous_match_text = previous_text[:MATCH_RESUME_LIMIT]
+    if submitted and submitted[0].strip() == previous_match_text.strip():
+        st.session_state.pop(MATCH_SUBMITTED, None)
+        st.session_state.pop(MATCH_CONFIRMED_SKILLS, None)
+    if st.session_state.get(MATCH_RESUME_INPUT) == previous_match_text:
+        st.session_state.pop(MATCH_RESUME_INPUT, None)
     st.session_state[RESUME_TEXT_KEY] = text
 
 
@@ -51,5 +63,8 @@ def completed_roadmap_tasks(career: str) -> set[str]:
 
 
 def clear_resume_session() -> None:
-    for key in (RESUME_TEXT_KEY, _CONFIRMATIONS_KEY, _PROGRESS_KEY):
+    for key in (
+        RESUME_TEXT_KEY, _CONFIRMATIONS_KEY, _PROGRESS_KEY,
+        MATCH_RESUME_INPUT, MATCH_SUBMITTED, MATCH_CONFIRMED_SKILLS,
+    ):
         st.session_state.pop(key, None)

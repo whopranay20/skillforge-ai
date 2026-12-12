@@ -4,6 +4,7 @@ import streamlit as st
 
 from modules.career_forms import LEARNING, UPLOAD, workspace_page
 from modules.career_store import csv_report
+from modules.resume_session import MATCH_JOB_INPUT
 from modules.resume_upload_ui import remove_reviewed_resume
 
 REPORTS = {
@@ -43,9 +44,12 @@ def render(store):
     else:
         st.info("This report will be available after you save records in the workspace.")
     st.divider()
-    st.subheader("Local storage and clearing data")
-    st.text(str(store.path))
-    st.write("Career records are stored in this SQLite file. Individual records can be deleted on their editing pages.")
+    st.subheader("Storage and clearing data")
+    if store.path is None:
+        st.write("Career records are stored in memory for this browser session. Download a report to keep a copy.")
+    else:
+        st.text(str(store.path))
+        st.write("Career records are stored in this SQLite file. Individual records can be deleted on their editing pages.")
     st.write("Learning Hub uses separate browser storage for lessons and notes. Use Learning Hub’s data controls to export or clear it.")
     st.page_link(LEARNING, label="Open Learning Hub data controls", query_params={"view": "data"})
     st.page_link(UPLOAD, label="Review or remove an in-session resume")
@@ -55,8 +59,7 @@ def render(store):
         if st.button("Clear career records", disabled=confirmation != "RESET"):
             store.reset()
             remove_reviewed_resume()
-            st.session_state.pop("comparison_resume", None)
-            st.session_state.pop("comparison_job", None)
+            st.session_state.pop(MATCH_JOB_INPUT, None)
             st.session_state["career_notice"] = "Career records cleared."
             st.rerun()
 

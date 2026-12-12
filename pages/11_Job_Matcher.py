@@ -2,17 +2,20 @@
 
 import streamlit as st
 
+from modules.ask_skillforge_ui import render_ask_skillforge, reset_resume_permission
 from modules.career_evidence import PREFERRED, REQUIRED, posting_segments
 from modules.career_forms import LEARNING, MATCHER, UPLOAD
 from modules.job_matcher import UNCLEAR, JobMatch, confirm_posting_skill, match_job, preview_impact
 from modules.occupation_catalog import OCCUPATIONS, demo_text
 from modules.profession_ui import learning_preferences, render_esco_source, render_learning_steps, render_licensing
-from modules.resume_session import get_resume_text
-
-RESUME_INPUT = "comparison_resume"
-JOB_INPUT = "comparison_job"
-COMPARISON = "comparison_submitted"
-CONFIRMED_SKILLS = "comparison_confirmed_posting_skills"
+from modules.resume_session import (
+    MATCH_CONFIRMED_SKILLS as CONFIRMED_SKILLS,
+    MATCH_JOB_INPUT as JOB_INPUT,
+    MATCH_RESUME_INPUT as RESUME_INPUT,
+    MATCH_RESUME_LIMIT,
+    MATCH_SUBMITTED as COMPARISON,
+    get_resume_text,
+)
 ANALYZER_PAGE = "pages/2_Skills_Analyzer.py"
 ROADMAP_PAGE = "pages/3_Career_Roadmap.py"
 
@@ -131,6 +134,7 @@ def render_job_matcher() -> None:
             st.text(job)
         st.page_link(ROADMAP_PAGE, label="Open occupation roadmap", query_params={"occupation": name, "demo": "1"})
         st.page_link(MATCHER, label="Compare your own résumé")
+        render_ask_skillforge(lambda: resume, prefix=f"ask_matcher_demo_{name}")
         return
 
     st.write("Compare a job description with your reviewed résumé or paste text below.")
@@ -141,21 +145,26 @@ def render_job_matcher() -> None:
         st.page_link(UPLOAD, label=upload_label)
         st.page_link(LEARNING, label="Explore Learning Hub")
 
-    st.session_state.setdefault(RESUME_INPUT, reviewed_resume)
+    st.session_state.setdefault(RESUME_INPUT, reviewed_resume[:MATCH_RESUME_LIMIT])
+    if len(reviewed_resume) > MATCH_RESUME_LIMIT:
+        st.caption("The comparison prefilled the first 30,000 characters of your reviewed résumé.")
     with st.form("job_comparison"):
         left, right = st.columns(2)
-        left.text_area("Resume text", key=RESUME_INPUT, placeholder="Paste your resume text", height=240)
+        left.text_area("Resume text", key=RESUME_INPUT, placeholder="Paste your resume text", height=240, max_chars=MATCH_RESUME_LIMIT)
         right.text_area(
             "Job description",
             key=JOB_INPUT,
             placeholder="Paste the posting with its required and preferred skills",
             height=240,
+            max_chars=12000,
         )
         submitted = st.form_submit_button("Compare skills", type="primary")
     if submitted:
         resume_text = st.session_state[RESUME_INPUT]
         job_text = st.session_state[JOB_INPUT]
         previous = st.session_state.get(COMPARISON)
+        if previous is None or previous[0] != resume_text:
+            reset_resume_permission("ask_matcher")
         if previous is None or previous[1] != job_text:
             st.session_state[CONFIRMED_SKILLS] = ()
         if not resume_text.strip() or not job_text.strip():
@@ -167,6 +176,7 @@ def render_job_matcher() -> None:
     comparison = st.session_state.get(COMPARISON)
     if comparison is None:
         return
+    st.caption("Results reflect the last submitted comparison. Select Compare skills after editing either field.")
     resume_text, job_text = comparison
     confirmed = st.session_state.get(CONFIRMED_SKILLS, ())
     result = match_job(resume_text, job_text, confirmed=confirmed)
@@ -175,12 +185,14 @@ def render_job_matcher() -> None:
     _review_phrases(job_text, result, confirmed)
     render_learning_steps(_required_gaps(result), language, licensing_flag=licensing_flag)
     render_esco_source()
-    if reviewed_resume.strip() == resume_text.strip():
+    if reviewed_resume[:MATCH_RESUME_LIMIT].strip() == resume_text.strip():
         with st.container(horizontal=True):
             st.page_link(ANALYZER_PAGE, label="Analyze reviewed resume")
             st.page_link(ROADMAP_PAGE, label="Build a career roadmap")
     else:
         st.page_link(UPLOAD, label="Upload a resume for skill analysis and a career roadmap")
+
+    render_ask_skillforge(lambda: resume_text, prefix="ask_matcher")
 
 
 render_job_matcher()

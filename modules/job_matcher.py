@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from modules.career_evidence import PREFERRED, REQUIRED, posting_segments
+from modules.career_evidence import PREFERRED, REQUIRED, UNSPECIFIED, posting_priority, posting_segments
 from modules.learning_resources import practice_for
 from modules.occupation_catalog import ESCO_SKILLS, Occupation
 from modules.skill_analysis import CONFIRMED, FLAG_RELATED, SKILL_CATALOG, SkillDefinition, analyze_skills, coverage_percent
@@ -24,7 +24,6 @@ PROJECT_CONTEXT = frozenset({
     "Experience", "Work Experience", "Professional Experience", "Project Experience",
     "Internship", "Internships", "Projects", "Personal Projects", "Academic Projects",
 })
-AMBIGUOUS = re.compile(r"\b(?:such as|for example|or|either|one of)\b|\be\.g\.|(?<=\w)\s*/\s*(?=\w)", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -111,7 +110,7 @@ def match_job(resume: str, job: str, *, confirmed: tuple[str, ...] = ()) -> JobM
     occurrences: dict[str, list[tuple[str, str]]] = {}
     for _, priority, wording in posting_segments(job):
         found = analyze_skills(wording, catalog, catalog=catalog)
-        if priority not in {REQUIRED, PREFERRED} or AMBIGUOUS.search(wording):
+        if priority not in {REQUIRED, PREFERRED}:
             priority = UNCLEAR
         for item in found.results:
             if item.status == CONFIRMED:
@@ -131,8 +130,9 @@ def match_job(resume: str, job: str, *, confirmed: tuple[str, ...] = ()) -> JobM
     }
     matches = []
     for skill, mentions in occurrences.items():
-        explicit = {priority for _, priority in mentions} - {UNCLEAR}
-        priority = next(iter(explicit)) if len(explicit) == 1 else UNCLEAR
+        priority = posting_priority(priority for _, priority in mentions)
+        if priority == UNSPECIFIED:
+            priority = UNCLEAR
         wording = tuple(dict.fromkeys(text for text, _ in mentions))
         concept = ESCO_SKILLS.get(skill)
         matches.append(SkillMatch(

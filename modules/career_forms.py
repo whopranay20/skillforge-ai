@@ -1,5 +1,6 @@
 """Reusable Streamlit forms and record controls for the career workspace."""
 
+import os
 from dataclasses import dataclass
 from datetime import date
 
@@ -30,11 +31,23 @@ class Field:
 TITLE = Field("Title", required=True)
 
 
+def _workspace() -> Workspace:
+    session_only = (
+        os.environ.get("SKILLFORGE_SESSION_ONLY") == "1"
+        or st.get_option("server.address") not in {"127.0.0.1", "::1", "localhost"}
+    )
+    if not session_only:
+        return Workspace()
+    if "session_career_workspace" not in st.session_state:
+        st.session_state["session_career_workspace"] = Workspace(session_only=True)
+    return st.session_state["session_career_workspace"]
+
+
 def workspace_page(title, intro, render):
     st.set_page_config(page_title=f"{title} | SkillForge AI", layout="wide")
     st.title(title)
     st.write(intro)
-    store = Workspace()
+    store = _workspace()
     if message := st.session_state.pop("career_notice", ""):
         st.success(message)
     try:

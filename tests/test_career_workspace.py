@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from modules.career_evidence import (
@@ -84,6 +85,9 @@ def _control(widgets, label):
 
 def test_profile_to_job_to_learning_plan_and_report(monkeypatch, tmp_path):
     monkeypatch.setenv("SKILLFORGE_DATA_DIR", str(tmp_path))
+    monkeypatch.delenv("SKILLFORGE_SESSION_ONLY", raising=False)
+    get_option = st.get_option
+    monkeypatch.setattr(st, "get_option", lambda name: "127.0.0.1" if name == "server.address" else get_option(name))
     app = AppTest.from_file(str(APP), default_timeout=45).run()
     assert not app.exception
     assert any(link.proto.label == "Add to Career Profile" for link in app.get("page_link"))

@@ -35,6 +35,18 @@ PREFER = re.compile(r"\b(?:preferred|nice[- ]to[- ]have|bonus|desirable|optional
 NON_REQUIRED = re.compile(r"\bnot\s+(?:required|essential|mandatory)\b", re.I)
 RESPONSIBILITY = re.compile(r"^(?:help|develop|manage|prepare|maintain|support|build|coordinate|analyze|design|lead|deliver)\b", re.I)
 REQUIRE = re.compile(r"\b(?:required|must[- ]have|must know|minimum qualifications?|essential)\b", re.I)
+ALTERNATIVE = re.compile(
+    r"\b(?:such as|for example|or|either|one of)\b|\be\.g\.|(?<=\w)\s*/\s*(?=\w)",
+    re.IGNORECASE,
+)
+SLASH_SKILL = re.compile(r"\b(?:CI/CD|TCP/IP|UI/UX|I/O)\b", re.IGNORECASE)
+
+
+def posting_priority(priorities) -> str:
+    explicit = set(priorities) & {REQUIRED, PREFERRED}
+    return next(iter(explicit)) if len(explicit) == 1 else UNSPECIFIED
+
+
 TRANSFER = {
     "SQL": [("Excel", "Tabular analysis may transfer. Show an example of writing a query.")],
     "Python": [("JavaScript", "Programming concepts may transfer. Show an example in Python.")],
@@ -88,6 +100,8 @@ def posting_segments(text: str):
             priority = UNSPECIFIED
         else:
             priority = section
+        if ALTERNATIVE.search(SLASH_SKILL.sub("", line)):
+            priority = UNSPECIFIED
         yield section, priority, line
 
 
@@ -99,14 +113,14 @@ def _sources(records: list[dict], resume: str):
         if kind == "skill":
             names.add(record["title"])
             if record.get("evidence", "").strip():
-                sources.append(("Skills inventory", record["title"], record["evidence"]))
+                sources.append(("Skills inventory", record["evidence"]))
         if kind in {"experience", "project"}:
             fields = ("details", "accomplishment") if kind == "experience" else ("process", "outcome")
             body = "\n".join(record.get(field, "") for field in fields).strip()
             if body:
-                sources.append(("Profile experience" if kind == "experience" else "Portfolio", "", body))
+                sources.append(("Profile experience" if kind == "experience" else "Portfolio", body))
     if resume.strip():
-        sources.append(("Reviewed resume", "", resume))
+        sources.append(("Reviewed resume", resume))
     return names, sources
 
 
@@ -116,12 +130,8 @@ def _evidence(requirements: list[str], records: list[dict], resume: str):
     demonstrated = {}
     tentative = {}
     listed = {name.casefold() for name in names}
-    for origin, skill, body in sources:
-        if skill:
-            for name in candidates:
-                if name.casefold() == skill.casefold():
-                    demonstrated.setdefault(name, f"{origin} · {body[:200]}")
-        analysis = analyze_skills(body, candidates)
+    for origin, body in sources:
+        analysis = analyze_skills(body, candidates, exclude_training_only=True)
         for result in analysis.confirmed:
             snippet = next((item.snippet for item in result.evidence
                             if origin != "Reviewed resume" or item.section not in {"Skills", "Technical Skills"}
@@ -165,18 +175,18 @@ def analyze_role(description: str, records: list[dict], resume: str = "") -> Rol
     responsibilities = []
     expectations = []
     skills = {}
-    rank = {UNSPECIFIED: 0, PREFERRED: 1, REQUIRED: 2}
     for section, priority, line in posting_segments(description):
         if section == "Responsibilities" or section == UNSPECIFIED and RESPONSIBILITY.search(line):
             responsibilities.append(line)
         if section == "Experience" or EXPERIENCE.search(line):
             expectations.append(line)
-        priority = priority if priority in rank else UNSPECIFIED
         for result in analyze_skills(line, names).confirmed:
-            previous = skills.get(result.skill)
-            if previous is None or rank[priority] > rank[previous[0]]:
-                skills[result.skill] = (priority, line)
-    requirements = compare_skills([(skill, priority, wording) for skill, (priority, wording) in skills.items()], records, resume)
+            skills.setdefault(result.skill, []).append((priority, line))
+    requirements = compare_skills([
+        (skill, posting_priority(priority for priority, _ in mentions),
+         "\n".join(dict.fromkeys(line for _, line in mentions)))
+        for skill, mentions in skills.items()
+    ], records, resume)
     questions = []
     if any(item.priority == UNSPECIFIED for item in requirements) or not requirements:
         questions.append("Which skills should someone bring on day one, and which can they learn on the job?")
@@ -230,7 +240,7 @@ def change_preview(original: str, proposed: str) -> str:
 def posting_details(description: str) -> dict[str, tuple[str, ...]]:
     sections = {}
     for section, priority, line in posting_segments(description):
-        label = priority if priority in {REQUIRED, PREFERRED} else section
+        label = priority if priority in {REQUIRED, PREFERRED} or section in {REQUIRED, PREFERRED} else section
         sections.setdefault(label, []).append(line)
     return {label: tuple(dict.fromkeys(lines)) for label, lines in sections.items()}
 

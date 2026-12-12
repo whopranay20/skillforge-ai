@@ -1,6 +1,6 @@
 # SkillForge AI
 
-SkillForge AI is a local Streamlit workspace for exploring careers, collecting evidence from your experience, preparing applications, and building skills.
+SkillForge AI is a Streamlit portfolio project that turns résumé evidence and a job description into an explainable skill comparison and practice plan. It uses Python, SQLite, local keyword rules, and a versioned ESCO fixture. The demo opens with fictional data and requires no account or API key.
 
 ## Set up on Windows
 
@@ -45,6 +45,12 @@ The role reference covers three occupations, and resource coverage is mainly Eng
 - Open **Skills Analyzer** to check the evidence for detected skills and confirm uncertain matches.
 - Open **Career Roadmap** to choose a target role, track tasks, and download a Markdown copy. Progress is kept in the current browser session. The export includes the plan and progress.
 
+## Ask SkillForge
+
+Open **Ask SkillForge** below Skills Analyzer or Job Description Matcher results. Use **What jobs fit me?** for a guided search or **Where should I study next?** for programme comparisons. Load either fictional example to try the complete flow. You can edit an individual answer after entering it.
+
+Job links use preset role and country terms plus work-mode and experience filters. Enter custom terms directly on the provider’s site. The panel uses résumé skill mentions only if you opt in, and search links contain no résumé content. The study catalog covers two 2027–2029 Erasmus Mundus master’s programmes. Check the official sources for current fees, deadlines, and eligibility before making plans.
+
 ## Career workspace
 
 1. Add experience, skills, and preferences in **Career Profile**. You can use a reviewed resume as a starting point or enter your examples manually.
@@ -53,7 +59,7 @@ The role reference covers three occupations, and resource coverage is mainly Eng
 4. Use **Application Workspace** to review structure, draft from your own material, and practice interview answers. Keep projects and reflections in **Portfolio & Journal**.
 5. Use **Your Data** to preview and download JSON, CSV, or a Markdown portfolio. Each editing page supports record deletion.
 
-Career records are stored in SQLite at private_data/career.sqlite3 relative to the project. Set SKILLFORGE_DATA_DIR to an alternate local directory before starting Streamlit if needed. This is a single-person workspace. Anyone who can use the running server can access that workspace, so keep the server bound to localhost. **Your Data** shows the database path and offers a confirmed reset. Resume review uses the current Streamlit session. Learning Hub uses separate browser storage and has its own export and reset controls under **Data**.
+The localhost command above stores career records in `private_data/career.sqlite3`. Set `SKILLFORGE_DATA_DIR` before launch to use another folder. Career records can include résumé passages that you deliberately save in a profile or draft. **Your Data** shows the storage location and offers a confirmed reset. Reviewed uploads and matcher results stay in the active Streamlit session. **Remove resume data** clears the upload and the matcher copy. Learning Hub has its own browser storage, export, and reset controls.
 
 Posting analysis, draft framing, and interview feedback use local rules. Career descriptions are illustrative. The app can surface wording it cannot classify, and comparisons cover the local skill catalog and skills supplied in the profile. For a future provider, adapt modules/career_evidence.py behind an explicit user action, load credentials from environment variables or Streamlit secrets, and keep provider use optional. Live job data, semantic assessment, and multi-account sync require separate integrations.
 
@@ -62,6 +68,12 @@ Posting analysis, draft framing, and interview feedback use local rules. Career 
 Open **Learning Hub** from Home or the sidebar. Try the SQL demo or search for a skill, save it, and create a learning path with your goal, starting level, weekly time, and preferred style. Plans, lesson notes, and progress are saved in this browser for the current app address.
 
 The demo uses authored examples and local planning rules. Custom skills use a practice template and a trusted learning resource you choose. For a future AI-assisted version, the planner interface is in `modules/learning_assets/model.mjs` and the Streamlit data bridge is in `modules/learning_hub.py`. A backend can return the same course structure, keep credentials server-side, and replace browser storage when account sync is needed.
+
+## Hosting a portfolio demo
+
+For a hosted demo, set `SKILLFORGE_SESSION_ONLY=1`. Career records then use an in-memory SQLite database for each Streamlit session. The app also selects this mode when the server has no explicit loopback bind. They are available for download during that session. Use fictional examples for a public link. A hosted service for real personal records would also need authentication, access controls, and a defined retention policy.
+
+For Streamlit Community Cloud, select `app.py` as the entry point and Python 3.13 in Advanced settings. Add `SKILLFORGE_SESSION_ONLY = "1"` in the deployment secrets settings. For a different host, set the same environment variable and bind the server to the address and port required by the host. Verify the host reaches the app and open **Your Data** to confirm it displays in-memory storage. [Streamlit deployment settings](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
 
 ## Run the tests
 

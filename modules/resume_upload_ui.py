@@ -142,7 +142,7 @@ def _render_review_panel(result: ExtractionResult) -> None:
     right.button(
         "Remove resume data",
         on_click=remove_reviewed_resume,
-        help="Clears the resume from this session and resets the uploader.",
+        help="Clears the reviewed resume, its matcher results and this session's roadmap selections.",
     )
 
 
