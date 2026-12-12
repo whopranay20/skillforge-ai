@@ -14,4 +14,6 @@ def test_home_links_to_the_learning_hub():
     app.switch_page("pages/4_Learning_Hub.py").run()
 
     assert not app.exception
-    assert len(app.get("bidi_component")) == 1
+    components = app.get("bidi_component")
+    assert len(components) == 1
+    assert b"sql-retail-v1" in components[0].proto.SerializeToString()

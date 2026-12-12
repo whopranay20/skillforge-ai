@@ -1,0 +1,61 @@
+{
+  "version": "sql-retail-v1",
+  "lessons": {
+    "foundation": {
+      "objective": "Choose columns and filter rows in the right order.",
+      "content": "Start with an orders table with columns order_id, region, status, and quantity. Use FROM to choose the table, WHERE to keep rows that meet a condition, and SELECT to choose what the result shows. For a rule such as quantity >= 3, an order for exactly three units belongs in the result.",
+      "workedExample": "SELECT order_id, quantity FROM orders WHERE quantity >= 3; With quantities 2, 3 and 8, the result contains the rows for 3 and 8.",
+      "task": "Predict the IDs that pass, then check your prediction against the boundary value of 3."
+    },
+    "example": {
+      "objective": "Combine two conditions and read the query back in plain language.",
+      "content": "A store manager asks for completed orders from the North region. Join both conditions with AND so each returned row satisfies both. Use single quotes around text values. Parentheses make the grouping explicit when a query mixes AND and OR.",
+      "workedExample": "SELECT order_id FROM orders WHERE region = 'North' AND status = 'Completed'; A completed South order fails the region condition. A cancelled North order fails the status condition.",
+      "task": "Make a four-row table with one row for each combination of North or South and Completed or Cancelled. Mark the expected result before you run the query."
+    },
+    "practice": {
+      "objective": "Keep missing quantities visible when they matter.",
+      "content": "A NULL quantity means the value is unknown. An ordinary comparison such as quantity >= 3 has an unknown result for that row, and WHERE keeps only true conditions. Use IS NULL when you explicitly want to find missing values. Keep unknown quantities separate from zero units.",
+      "workedExample": "SELECT order_id FROM orders WHERE quantity IS NULL; A row with quantity zero stays out of this result because zero is a known number.",
+      "task": "Add a row with quantity NULL and one with quantity 0. Predict which row each of WHERE quantity IS NULL and WHERE quantity = 0 will return.",
+      "quiz": {
+        "prompt": "Which clause selects orders whose quantity is missing?",
+        "options": [
+          "WHERE quantity = 0",
+          "WHERE quantity = NULL",
+          "WHERE quantity IS NULL"
+        ],
+        "correct": 2,
+        "feedback": "IS NULL tests whether a value is missing. An equals comparison with NULL yields an unknown result."
+      }
+    },
+    "review": {
+      "objective": "Summarise sales orders by region and distinguish row count from known values.",
+      "content": "GROUP BY makes one result row per distinct region. COUNT(*) counts all rows in each group, while COUNT(quantity) counts only rows where quantity is known. Comparing the two counts gives you a simple missing-data check.",
+      "workedExample": "SELECT region, COUNT(*) AS orders, COUNT(quantity) AS known FROM orders GROUP BY region; If North has three rows and one missing quantity, North has orders = 3 and known = 2.",
+      "task": "Build your own North and South groups with at least one NULL. Write the result table by hand, then check the counts.",
+      "quiz": {
+        "prompt": "A region has four orders and two missing quantities. What does COUNT(quantity) return?",
+        "options": [
+          "2",
+          "4",
+          "NULL"
+        ],
+        "correct": 0,
+        "feedback": "COUNT(quantity) counts the two rows with a known quantity. COUNT(*) would count all four orders."
+      }
+    },
+    "project-plan": {
+      "objective": "Define a small sales reporting question and a checkable output.",
+      "content": "Make a synthetic orders table with at least eight rows, two regions, a cancelled order, a boundary quantity, and a missing value. Define your audience and agree on what “completed orders” means before writing queries. Keep the original test rows beside your expected answers.",
+      "workedExample": "A shift lead wants the IDs of completed North orders, orders per region, and a list of rows with missing quantities. Define three result tables that would answer these requests.",
+      "task": "Write a one-sentence question for each output and list its expected columns and edge cases."
+    },
+    "project-build": {
+      "objective": "Validate and present three queries using a reproducible synthetic dataset.",
+      "content": "Keep your table definition and rows in one file. For each query, compare the actual output with the result you predicted and correct the query or the prediction. In your portfolio summary, explain one boundary case, one treatment of missing values, and what you would validate on a larger source.",
+      "workedExample": "Explain why a North order for exactly 3 units passes a minimum-3 filter. Include the missing-quantity row in a separate data quality output rather than silently treating it as zero.",
+      "task": "Share the sample table, three readable queries, their expected and observed outputs, and a short note on what your checks show."
+    }
+  }
+}

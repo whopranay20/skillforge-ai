@@ -1,0 +1,97 @@
+{
+  "checked_on": "2026-12-12",
+  "sources": {
+    "onet": {
+      "name": "O*NET® 31.0 Database",
+      "release": "31.0",
+      "locale": "en",
+      "region": "United States",
+      "source_url": "https://www.onetcenter.org/database.html",
+      "license_url": "https://www.onetcenter.org/license_db.html",
+      "credit": "U.S. Department of Labor, Employment and Training Administration",
+      "license": "CC BY 4.0"
+    },
+    "noc": {
+      "name": "National Occupational Classification (NOC)",
+      "release": "2021 v1.0",
+      "locale": "en",
+      "region": "Canada",
+      "source_url": "https://www.statcan.gc.ca/en/subjects/standard/noc/2021/indexV1",
+      "license_url": "https://www.statcan.gc.ca/en/terms-conditions/open-licence",
+      "credit": "Statistics Canada and Employment and Social Development Canada",
+      "license": "Statistics Canada Open Licence"
+    },
+    "osca": {
+      "name": "Occupation Standard Classification for Australia (OSCA)",
+      "release": "2024 v1.0",
+      "locale": "en",
+      "region": "Australia",
+      "source_url": "https://www.abs.gov.au/statistics/classifications/osca-occupation-standard-classification-australia/2024-version-1-0/data-downloads",
+      "license_url": "https://www.abs.gov.au/website-privacy-copyright-and-disclaimer",
+      "credit": "Australian Bureau of Statistics, © Commonwealth of Australia",
+      "license": "CC BY 4.0"
+    },
+    "esco": {
+      "name": "European Skills, Competences, Qualifications and Occupations (ESCO)",
+      "release": "v1.2.0",
+      "locale": "en",
+      "region": "European Union",
+      "source_url": "https://esco.ec.europa.eu/en/use-esco/use-esco-services-api/esco-web-service-api",
+      "license_url": "https://esco.ec.europa.eu/en/use-esco/download/privacy-statement",
+      "credit": "This service uses the ESCO classification of the European Commission.",
+      "license": "European Commission ESCO reuse terms"
+    }
+  },
+  "inputs": {
+    "onet_occupations.csv": {
+      "url": "https://www.onetcenter.org/dl_files/database/db_31_0_csv/occupation_data.csv",
+      "size": 268030,
+      "sha256": "a09eae1d6609686e44e05b7290993a1c8b523d8ca224bc0eedc194c855c3ee02"
+    },
+    "onet_titles.csv": {
+      "url": "https://www.onetcenter.org/dl_files/database/db_31_0_csv/job_titles.csv",
+      "size": 4504432,
+      "sha256": "75a3b46d6edc5996117c10c9ed488c9a06f7495d02969e9d12873ab14a21540c"
+    },
+    "onet_related.csv": {
+      "url": "https://www.onetcenter.org/dl_files/database/db_31_0_csv/related_occupations.csv",
+      "size": 2051148,
+      "sha256": "fc2a719a21dbd3805ddfb6d510c013c9e0c366b46273701b88c683a50ef3fe6b"
+    },
+    "onet_essential.csv": {
+      "url": "https://www.onetcenter.org/dl_files/database/db_31_0_csv/essential_skills.csv",
+      "size": 2328135,
+      "sha256": "68c4d31d8c55077238395dca40cc4e6d32e6a608b5474bb8264b1f98ae415bd7"
+    },
+    "onet_transferable.csv": {
+      "url": "https://www.onetcenter.org/dl_files/database/db_31_0_csv/transferable_skills.csv",
+      "size": 6081245,
+      "sha256": "f17d0419e818a3bf2f55076510c76c4aef01cc8f5aee2670d2f44f6f44ac60f7"
+    },
+    "noc_structure.csv": {
+      "url": "https://www.statcan.gc.ca/en/subjects/standard/noc/2021/indexV1/noc-2021-v1.0-classification-structure.csv",
+      "size": 393951,
+      "sha256": "9d97fb39b9fceaeef3a10fe1ec719ad58f2af15810f80e004422dce3dd62bad6"
+    },
+    "noc_elements.csv": {
+      "url": "https://www.statcan.gc.ca/en/subjects/standard/noc/2021/indexV1/noc-2021-v1.0-elements.csv",
+      "size": 5129133,
+      "sha256": "50c3e31a90b0150cc5b8efd29ec020c2fd9ea5fc5b0a171ed65d3cd9a0abf32f"
+    },
+    "osca_structure.xlsx": {
+      "url": "https://www.abs.gov.au/statistics/classifications/osca-occupation-standard-classification-australia/2024-version-1-0/data-downloads/OSCA%20structure.xlsx",
+      "size": 750251,
+      "sha256": "ba4343a88fc98d4c8ad7f8eb76965ed20452500a84807ccf3553e690097c474f"
+    },
+    "osca_descriptions.xlsx": {
+      "url": "https://www.abs.gov.au/statistics/classifications/osca-occupation-standard-classification-australia/2024-version-1-0/data-downloads/OSCA%20Category%20Descriptions.xlsx",
+      "size": 493401,
+      "sha256": "4412b0a20a54ab7bab01063b83bec4ee0a29768204f84a36851d82b661238fe8"
+    },
+    "osca_crosswalk.xlsx": {
+      "url": "https://www.abs.gov.au/statistics/classifications/osca-occupation-standard-classification-australia/2024-version-1-0/data-downloads/OSCA%20correspondence%20tables%20v2.xlsx",
+      "size": 641062,
+      "sha256": "a88be381b95a7d3c1340588c374e260bd27b9c9198b4d8a48b8c71016bb64ae9"
+    }
+  }
+}

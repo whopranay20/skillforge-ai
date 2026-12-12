@@ -1,12 +1,17 @@
 """Mount the local Learning Hub and supply the shared curriculum catalog."""
 
+import json
 from pathlib import Path
 
 import streamlit as st
 
 from modules.career_roadmap import SKILL_PLANS
+from modules.learning_resources import LANGUAGES, RESOURCES
+from modules.occupation_catalog import SAMPLE_DIR
+from modules.profession_ui import render_learning_steps
 
 ASSETS = Path(__file__).with_name("learning_assets")
+SQL_SYLLABUS = json.loads((SAMPLE_DIR / "sql_curriculum_v1.json").read_text(encoding="utf-8"))
 
 
 def _sample(name, category, summary, principle, example, exercise, challenge, project, rubric, quiz):
@@ -35,7 +40,7 @@ SAMPLES = [
         "Name the columns, the filter, and a row that should pass. Check at least one boundary case.",
         ("Which clause filters rows?", ["SELECT", "WHERE", "FROM"], 1,
          "WHERE controls which rows pass. SELECT controls the columns returned."),
-    ),
+    ) | {"syllabus": SQL_SYLLABUS},
     _sample(
         "Python", "Technology", "Automate a small, repeatable task.",
         "A loop repeats an operation. A function gives a piece of logic a name so it can be called with different inputs.",
@@ -126,6 +131,14 @@ CATALOG = [
 
 
 def render_learning_hub():
+    modes = ("Learn inside SkillForge", "Verified external resources")
+    mode = st.segmented_control("Learning mode", modes, default=modes[0])
+    if mode == modes[1]:
+        st.caption("Explore original provider lessons with their access conditions and last-checked dates.")
+        skill = st.selectbox("Skill", sorted({item.skill for item in RESOURCES}))
+        language = st.selectbox("Resource language", LANGUAGES)
+        render_learning_steps((skill,), language)
+        return
     js = "\n".join((ASSETS / name).read_text(encoding="utf-8") for name in ("model.mjs", "views.mjs", "lessons.mjs", "hub.mjs"))
     component = st.components.v2.component(
         "skillforge_learning",

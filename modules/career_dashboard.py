@@ -71,6 +71,7 @@ def render(store):
     with st.container(horizontal=True):
         st.page_link(PLANNING, label="Add a goal", query_params={"view": "goals"})
         st.page_link(PLANNING, label="Explore careers")
+        st.page_link("pages/12_Occupation_Explorer.py", label="Browse occupation profiles")
         st.page_link(OPPORTUNITIES, label="Analyze a job description")
         st.page_link(LEARNING, label="Explore Learning Hub")
         st.page_link(APPLICATIONS, label="Draft application materials")

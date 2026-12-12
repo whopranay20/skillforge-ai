@@ -241,11 +241,17 @@ export default function mountLearningHub({parentElement, data}) {
                 form.querySelector(".form-error").textContent = error.message;
             }
         } else if (form.id === "lesson-check") {
-            const [, , lesson] = currentLesson();
+            const [plan, course, lesson] = currentLesson();
             ui.answer = String(input.get("answer") ?? "").trim();
             if (lesson.quiz) {
-                const prefix = Number(ui.answer) === lesson.quiz.correct ? "That’s right." : "Take another look.";
+                const correct = recordAssessment(plan, course, lesson, ui.answer ? Number(ui.answer) : NaN);
+                if (correct === null) return;
+                const prefix = correct ? "That’s right." : "Take another look.";
                 ui.feedback = `${prefix} ${lesson.quiz.feedback}`;
+                const count = assessmentSummary(plan, course).attempts.filter(item => item.lesson === lesson.id).length;
+                form.querySelector("[data-assessment-history]").textContent =
+                    `${count} attempts · Latest result: ${correct ? "Correct." : "Review recommended."}`;
+                persist();
             } else {
                 ui.feedback = ui.answer.length < 10 ? "Add a little more detail about what you tried." :
                     `Use this checklist to review your work. ${lesson.rubric}`;

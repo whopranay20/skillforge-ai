@@ -223,6 +223,7 @@ def render_ask_skillforge(resume_reader: Callable[[], str], *, prefix: str) -> N
     with st.container(border=True):
         st.subheader("Ask SkillForge")
         st.caption("Choose a question. Your answers are used within this session.")
+        st.page_link("pages/12_Occupation_Explorer.py", label="Browse occupations and qualification references")
         left, right = st.columns(2)
         if left.button("What jobs fit me?", key=f"{prefix}_jobs"):
             st.session_state[f"{prefix}_flow"] = "jobs"

@@ -148,7 +148,7 @@ class ValidateUploadTests(unittest.TestCase):
         self.assertEqual(validate_upload("resume.DocX", b"PK\x03\x04 x"), "docx")
 
     def test_rejects_unsupported_extensions(self):
-        for name in ("resume.txt", "resume.exe", "resume.pdf.exe", "resume", "resume.png"):
+        for name in ("resume.rtf", "resume.exe", "resume.pdf.exe", "resume", "resume.png"):
             with self.subTest(name=name):
                 with self.assertRaises(UnsupportedFileTypeError):
                     validate_upload(name, b"%PDF-1.4 x")

@@ -15,7 +15,7 @@ from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
 KINDS = ("experience", "skill", "preferences", "goal", "task", "opportunity",
-         "material", "interview", "project", "journal")
+         "material", "interview", "project", "journal", "occupation", "custom_occupation")
 
 
 class WorkspaceError(ValueError):

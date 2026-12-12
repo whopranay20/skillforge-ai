@@ -1,6 +1,6 @@
 # SkillForge AI
 
-SkillForge AI is a Streamlit portfolio project that turns résumé evidence and a job description into an explainable skill comparison and practice plan. It uses Python, SQLite, local keyword rules, and a versioned ESCO fixture. The demo opens with fictional data and requires no account or API key.
+SkillForge AI is a Streamlit portfolio project that turns résumé evidence and a job description into an explainable skill comparison and practice plan. It uses Python, SQLite, local keyword rules, and versioned occupational reference data from four sources. The demo opens with fictional data and requires no account or API key.
 
 ## Set up on Windows
 
@@ -26,7 +26,13 @@ Open `http://127.0.0.1:8501` in your browser.
 3. **25–45 seconds.** Scroll to **Preview Impact** on the same screen. The suggested deliverable is a Power BI dashboard with three KPIs and a regional drill-down. Compare current coverage with **4/5 (80%)** if the project is completed and documented in the résumé.
 4. **45–60 seconds.** Expand **View fictional résumé and posting** to review the input. Choose **Compare your own résumé** to use a reviewed upload or pasted text with a job description you supply.
 
-Skill coverage divides positive résumé mentions of recognized required skills by the number of distinct recognized required skills. Preferred and unclear wording stays visible for review. Label must-haves separately when a posting uses alternatives, examples, or conflicting priorities. The preview changes only the hypothetical coverage.
+Skill coverage divides positive résumé mentions of recognized required skills by the number of distinct recognized required skills. Preferred and unclear wording stays visible for review. Label must-haves separately when a posting uses alternatives, examples, or conflicting priorities. The preview changes only the hypothetical coverage. [Recruiter demo screenshot](docs/screenshots/recruiter-demo.png)
+
+## Occupation Explorer
+
+Open **Browse occupation profiles** from Home. The offline catalog contains 2,691 profiles from O*NET 31.0, Canada's NOC, Australia's OSCA, and the existing three-role ESCO fixture. Search by job title, alias, or source code, then filter by region or occupation group. Open a profile to review its source, save it, compare up to three occupations, or carry it into Career Planning. **Custom occupation** builds a provisional profile from wording you provide. [Occupation profile screenshot](docs/screenshots/occupation-explorer.png)
+
+The public occupation index is shipped with the app. See [occupation data and licenses](docs/OCCUPATION_DATA.md) for the exact rebuild command and table design. [Implementation progress](docs/IMPLEMENTATION_PROGRESS.md) records testing, measurements, and the remaining platform work.
 
 ## Occupation matcher and learning resources
 
@@ -37,11 +43,11 @@ Skill coverage divides positive résumé mentions of recognized required skills 
 
 This service uses the ESCO classification of the European Commission. The pinned English `v1.2.0` fixture stores original occupation and skill IDs, labels, and essential or optional relationships. SkillForge selects a subset and adds display names and keyword aliases. The Sales Associate demo maps to the ESCO **sales assistant** occupation. ESCO relationships describe a role reference. Employer-specific scoring uses the pasted posting. [ESCO Web Services API](https://esco.ec.europa.eu/en/use-esco/use-esco-services-api/esco-web-service-api) · [ESCO reuse terms](https://esco.ec.europa.eu/en/use-esco/download/privacy-statement)
 
-The role reference covers three occupations, and resource coverage is mainly English with one Spanish Power BI module. The matcher uses keyword evidence and English requirement headings. Unfamiliar phrases can be confirmed manually. Coverage is a résumé-text comparison and Preview Impact assumes a completed, documented work sample. The app does not translate postings, review credentials, resolve regional licensing rules, or refresh course links automatically.
+The matching demo covers three ESCO occupations. The broader Occupation Explorer uses selected fields from multiple national classifications. Learning resource coverage is mainly English with one Spanish Power BI module. The matcher uses keyword evidence and English requirement headings. Unfamiliar phrases can be confirmed manually. Coverage is a résumé-text comparison and Preview Impact assumes a completed, documented work sample. The app does not translate postings, review credentials, resolve regional licensing rules, or refresh course links automatically.
 
 ## Review or build on a résumé
 
-- Open **Resume Upload** to upload a text-based PDF or DOCX and review the extracted text.
+- Open **Resume Upload** to upload a text-based PDF, DOCX, or TXT file and review the extracted text.
 - Open **Skills Analyzer** to check the evidence for detected skills and confirm uncertain matches.
 - Open **Career Roadmap** to choose a target role, track tasks, and download a Markdown copy. Progress is kept in the current browser session. The export includes the plan and progress.
 
@@ -66,6 +72,8 @@ Posting analysis, draft framing, and interview feedback use local rules. Career 
 ## Learning Hub
 
 Open **Learning Hub** from Home or the sidebar. Try the SQL demo or search for a skill, save it, and create a learning path with your goal, starting level, weekly time, and preferred style. Plans, lesson notes, and progress are saved in this browser for the current app address.
+
+Use **Learn inside SkillForge** for the six-lesson SQL curriculum, authored examples, and personalised practice templates. SQL includes three knowledge checks with explanations and retakes. Check history lives in this browser and records quiz results separately from lesson completion. Use **Verified external resources** to browse official provider material and see the listed access conditions. [SQL feedback screenshot](docs/screenshots/sql-knowledge-check.png)
 
 The demo uses authored examples and local planning rules. Custom skills use a practice template and a trusted learning resource you choose. For a future AI-assisted version, the planner interface is in `modules/learning_assets/model.mjs` and the Streamlit data bridge is in `modules/learning_hub.py`. A backend can return the same course structure, keep credentials server-side, and replace browser storage when account sync is needed.
 

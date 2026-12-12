@@ -4,7 +4,7 @@ This module is deliberately free of any Streamlit code so it can be tested on it
 own and reused by later stages.  It does three things:
 
 1. Validates an upload (extension, size, empty file, file signature).
-2. Extracts text from PDF (pypdf) and DOCX (python-docx) files held in memory.
+2. Extracts text from PDF, DOCX, and plain-text files held in memory.
 3. Turns every failure into a ``DocumentProcessingError`` carrying a clear,
    user-facing message.
 
@@ -45,7 +45,7 @@ logger = logging.getLogger(__name__)
 # --------------------------------------------------------------------------- #
 MAX_FILE_SIZE_MB = 5
 MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024
-ALLOWED_EXTENSIONS: Tuple[str, ...] = (".pdf", ".docx")
+ALLOWED_EXTENSIONS: Tuple[str, ...] = (".pdf", ".docx", ".txt")
 
 # A resume longer than this is almost certainly the wrong file, and very long
 # PDFs would make the app slow.
@@ -75,7 +75,7 @@ class DocumentProcessingError(Exception):
 
 
 class UnsupportedFileTypeError(DocumentProcessingError):
-    """The file extension is not .pdf or .docx."""
+    """The file extension is unsupported."""
 
 
 class EmptyFileError(DocumentProcessingError):
@@ -110,7 +110,7 @@ class ExtractionResult:
     """
 
     text: str
-    file_type: str  # "pdf" or "docx"
+    file_type: str  # "pdf", "docx", or "txt"
     page_count: Optional[int]  # PDFs only; DOCX has no reliable page count
     warnings: Tuple[str, ...] = ()
 
@@ -146,8 +146,7 @@ def validate_upload(filename: str, data: bytes) -> str:
             )
         shown = extension if extension else "no file extension"
         raise UnsupportedFileTypeError(
-            f"Unsupported file type ({shown}). Please upload a PDF (.pdf) or "
-            "Word (.docx) resume."
+            f"Unsupported file type ({shown}). Please upload a PDF, DOCX, or plain-text (.txt) resume."
         )
 
     if len(data) == 0:
@@ -163,7 +162,8 @@ def validate_upload(filename: str, data: bytes) -> str:
         )
 
     file_type = extension.lstrip(".")
-    _check_signature(file_type, data)
+    if file_type != "txt":
+        _check_signature(file_type, data)
     return file_type
 
 
@@ -413,4 +413,19 @@ def process_resume(filename: str, data: bytes) -> ExtractionResult:
     file_type = validate_upload(filename, data)
     if file_type == "pdf":
         return extract_text_from_pdf(data)
-    return extract_text_from_docx(data)
+    if file_type == "docx":
+        return extract_text_from_docx(data)
+    return _extract_plain_text(data)
+
+
+def _extract_plain_text(data: bytes) -> ExtractionResult:
+    if PDF_SIGNATURE in data[:1024] or data.startswith((ZIP_SIGNATURE, OLE_SIGNATURE)):
+        raise InvalidDocumentError("The contents do not match a plain-text file. Upload it using its original file type.")
+    encoding = "utf-16" if data.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
+    try:
+        text = data.decode(encoding)
+    except UnicodeDecodeError:
+        raise InvalidDocumentError("This text could not be decoded. Save the resume as UTF-8 and try again.") from None
+    if _CONTROL_CHARS.search(text):
+        raise InvalidDocumentError("The file contains binary data. Upload a plain-text resume saved as UTF-8.")
+    return _finish(text, "txt", None, [], "No readable resume text was found in this file.")

@@ -150,7 +150,7 @@ def render_resume_upload_page() -> None:
     """Render the whole Resume Upload page."""
     st.title("Resume Upload")
     st.write(
-        "Upload your resume as a **PDF** or **DOCX** file. SkillForge AI extracts "
+        "Upload your résumé as a **PDF**, **DOCX**, or **TXT** file. SkillForge AI extracts "
         "the text so you can check it before anything else happens."
     )
     st.info(
@@ -167,7 +167,7 @@ def render_resume_upload_page() -> None:
         key=uploader_key,
         on_change=_clear_removed_upload,
         args=(uploader_key,),
-        help=f"PDF or DOCX, up to {MAX_FILE_SIZE_MB} MB. Scanned (image-only) PDFs are not supported.",
+        help=f"PDF, DOCX, or TXT, up to {MAX_FILE_SIZE_MB} MB. Scanned (image-only) PDFs are not supported.",
     )
 
     if uploaded is not None:

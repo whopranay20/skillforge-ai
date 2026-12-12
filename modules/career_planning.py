@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from modules.career_evidence import DEMONSTRATED, PREFERRED, REQUIRED, TRANSFERABLE, compare_skills
+from modules.career_evidence import DEMONSTRATED, PREFERRED, REQUIRED, TRANSFERABLE, UNSPECIFIED, compare_skills
 from modules.career_roadmap import CAREER_PATHS, CORE, SKILL_PLANS
 
 
@@ -48,6 +48,21 @@ for item in (
             ("Budgeting", PREFERRED, "Compare costs within a simple budget."))),
 ):
     CAREERS[item.title] = item
+
+
+def source_competencies(profile: dict) -> list[tuple[str, str, str]]:
+    """Turn selected source competencies into inputs for a learning goal."""
+    requested = []
+    for item in profile.get("competencies", ())[:8]:
+        label = item.get("local_name", item["label"])
+        priority = UNSPECIFIED
+        note = f"{profile['source_name']} lists {item['label']} as {item['relationship'].lower()}."
+        if profile["source"] == "esco":
+            priority = REQUIRED if item["relationship"] == "Essential" else PREFERRED
+        elif importance := item.get("importance"):
+            note += f" Source importance is {importance:.2f}/5."
+        requested.append((label, priority, note))
+    return requested
 
 
 def discover_roles(records, resume=""):

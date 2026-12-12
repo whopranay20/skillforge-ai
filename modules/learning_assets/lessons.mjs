@@ -7,6 +7,7 @@ function progress(plan, course) {
 function planView(plan, course) {
     if (!plan) return `${heading("Learning path")}${empty("Choose a skill first",
         "Set a goal to create a path with practice and a mini project.", button("Discover skills", "nav", "discover", "primary"))}`;
+    const assessment = assessmentSummary(plan, course);
     return `${heading(plan.skill, plan.goal)}
     <div class="split">
         <div class="stack">
@@ -35,6 +36,13 @@ function planView(plan, course) {
                 <p>${escapeHtml(course.project.description)}</p>
                 <p>${escapeHtml(course.project.goal)}</p>
             </section>
+            ${course.authored ? `<p class="quiet">Authored curriculum · ${escapeHtml(course.version)}</p>` : ""}
+            ${assessment.total ? `<section class="panel">
+                <h2>Knowledge checks</h2>
+                <p>${assessment.correct} of ${assessment.total} checks correct on the latest attempt.</p>
+                ${assessment.revision.length ? button("Review a knowledge check", "open-lesson", assessment.revision[0].id) : ""}
+                <p class="quiet">Completion records activity. Knowledge checks record practice results.</p>
+            </section>` : ""}
             ${course.curated ? "" : `<p class="quiet">This path uses a general template. Bring a trusted learning resource for subject-specific instruction.</p>`}
         </aside>
     </div>`;
@@ -47,6 +55,10 @@ function lessonView(plan, course, lesson, ui) {
     const index = course.lessons.indexOf(lesson);
     const complete = plan.completed.includes(lesson.id);
     const next = course.lessons[index + 1];
+    const attempts = assessmentSummary(plan, course).attempts.filter(item => item.lesson === lesson.id);
+    const last = attempts.at(-1);
+    const history = last ? `<p class="quiet" role="status" data-assessment-history>${attempts.length} attempts · Latest result:
+        ${last.correct ? "Correct." : "Review recommended."}</p>` : `<p class="quiet" role="status" data-assessment-history></p>`;
     const check = lesson.quiz ? `<fieldset><legend>${escapeHtml(lesson.quiz.prompt)}</legend>
         ${lesson.quiz.options.map((choice, i) => `<label class="choice">
             <input type="radio" name="answer" value="${i}" required ${String(i) === ui.answer ? "checked" : ""}> ${escapeHtml(choice)}
@@ -62,12 +74,13 @@ function lessonView(plan, course, lesson, ui) {
                 ${button("Simpler explanation", "explain", ui.explanation === "simple" ? "" : "simple")}
                 ${button("Go deeper", "explain", ui.explanation === "advanced" ? "" : "advanced")}
             </div>
-            <div class="example"><h3>Example</h3><p>${escapeHtml(course.demo)}</p></div>
+            <div class="example"><h3>Example</h3><p>${escapeHtml(lesson.workedExample || course.demo)}</p></div>
             <h3>Key takeaway</h3><p>${escapeHtml(lesson.takeaway)}</p>
         </article>
         <form class="panel" id="lesson-check"><h2>${lesson.quiz ? "Knowledge check" : "Practice task"}</h2>${check}
             <button type="submit" class="button primary">${lesson.quiz ? "Check answer" : "Get a review prompt"}</button>
             <p class="feedback ${ui.feedback ? "has-feedback" : ""}" role="status">${escapeHtml(ui.feedback)}</p>
+            ${lesson.quiz ? history : ""}
         </form>
         <div class="actions">
             ${complete ? `<span class="tag">Lesson complete</span>` : button("Mark lesson complete", "complete", "", "primary")}

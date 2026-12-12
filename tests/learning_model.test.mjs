@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 
-import {buildCourse, freshState, nextLesson, profileFrom, readState, savePlan, skillKey}
+import {assessmentSummary, buildCourse, freshState, nextLesson, profileFrom, readState, recordAssessment, savePlan, skillKey}
     from "../modules/learning_assets/model.mjs";
 
 const beginner = {skill: "Watercolor", goal: "Paint a postcard", level: "Beginner", style: "Examples", minutes: 30};
@@ -47,4 +48,31 @@ test("browser data round-trips and invalid or unavailable storage falls back", (
     assert.equal(readState(storageWith("{broken"), "key").writable, false);
     assert.equal(readState(storageWith(JSON.stringify({version: 1, plans: null})), "key").writable, false);
     assert.equal(readState({getItem: () => { throw new Error("blocked"); }}, "key").writable, false);
+});
+
+
+test("authored checks persist by curriculum version and retakes update revision advice", () => {
+    const syllabus = JSON.parse(readFileSync(new URL("../sample_data/sql_curriculum_v1.json", import.meta.url), "utf-8"));
+    const state = freshState();
+    const plan = savePlan(state, {...beginner, skill: "SQL"});
+    const course = buildCourse(plan, [{name: "SQL", principle: "A SELECT query chooses columns.",
+        quiz: {prompt: "Which clause filters rows?", options: ["SELECT", "WHERE"], correct: 1, feedback: "Use WHERE."},
+        syllabus}]);
+    assert.equal(course.authored, true);
+    assert.equal(course.lessons.length, 6);
+    assert.equal(assessmentSummary(plan, course).total, 3);
+    const lesson = course.lessons.find(item => item.id === "practice");
+    assert.match(lesson.workedExample, /IS NULL/);
+    assert.equal(recordAssessment(plan, course, lesson, NaN, 100), null);
+    assert.equal(recordAssessment(plan, course, lesson, 0, 100), false);
+    assert.equal(assessmentSummary(plan, course).revision[0].id, "practice");
+    assert.equal(recordAssessment(plan, course, lesson, 2, 200), true);
+    assert.equal(assessmentSummary(plan, course).correct, 1);
+    assert.deepEqual(assessmentSummary(plan, course).revision, []);
+    assert.deepEqual(plan.completed, []);
+    const reloaded = readState({getItem: () => JSON.stringify(state)}, "key").state.plans[0];
+    assert.equal(assessmentSummary(reloaded, course).attempts.length, 2);
+    assert.equal(assessmentSummary(reloaded, {...course, version: "updated"}).correct, 0);
+    delete plan.assessments;
+    assert.equal(readState({getItem: () => JSON.stringify(state)}, "key").writable, true);
 });

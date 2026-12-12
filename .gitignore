@@ -19,6 +19,8 @@ private_data/
 *.sqlite-*
 *.sqlite3
 *.sqlite3-*
+!public_data/occupation_catalog.sqlite3
+.occupation_sources/
 *.db
 *.db-journal
 *.db-shm

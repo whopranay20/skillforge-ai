@@ -139,7 +139,7 @@ def render_job_matcher() -> None:
 
     st.write("Compare a job description with your reviewed résumé or paste text below.")
     reviewed_resume = get_resume_text()
-    upload_label = "Review uploaded resume" if reviewed_resume.strip() else "Upload a PDF or DOCX resume"
+    upload_label = "Review uploaded resume" if reviewed_resume.strip() else "Upload a PDF, DOCX, or TXT résumé"
     with st.container(horizontal=True, vertical_alignment="center"):
         st.page_link(MATCHER, label="Try demo", query_params={"demo": "1"})
         st.page_link(UPLOAD, label=upload_label)
@@ -175,6 +175,7 @@ def render_job_matcher() -> None:
 
     comparison = st.session_state.get(COMPARISON)
     if comparison is None:
+        render_ask_skillforge(get_resume_text, prefix="ask_matcher")
         return
     st.caption("Results reflect the last submitted comparison. Select Compare skills after editing either field.")
     resume_text, job_text = comparison

@@ -8,6 +8,7 @@ page = st.navigation(
         "": [st.Page(render_dashboard, title="Home", default=True)],
         "Plan": [
             st.Page(PROFILE, title="Career Profile"),
+            st.Page("pages/12_Occupation_Explorer.py", title="Occupation Explorer"),
             st.Page(PLANNING, title="Career Planning"),
         ],
         "Apply": [

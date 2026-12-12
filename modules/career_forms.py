@@ -112,7 +112,8 @@ def editor(store, kind, singular, fields, records, *, key, defaults=None, extra=
     if submitted:
         try:
             validate_fields(fields, values)
-            saved = store.save(kind, {**(extra or {}), **values}, record_id)
+            metadata = extra(values, record) if callable(extra) else extra
+            saved = store.save(kind, {**(metadata or {}), **values}, record_id)
         except WorkspaceError as error:
             st.error(str(error))
         else:

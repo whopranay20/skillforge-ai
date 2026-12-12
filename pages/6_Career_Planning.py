@@ -2,7 +2,8 @@ import streamlit as st
 
 from modules.career_evidence import REQUIRED, analyze_role, compare_skills
 from modules.career_forms import Field, LEARNING, OPPORTUNITIES, PROFILE, TITLE, choose_record, editor, workspace_page
-from modules.career_planning import CAREERS, discover_roles, milestone_suggestions
+from modules.career_planning import CAREERS, discover_roles, milestone_suggestions, source_competencies
+from modules.occupation_directory import CatalogError, OccupationDirectory, normalize
 from modules.resume_session import get_resume_text
 
 GOAL_FIELDS = {
@@ -62,21 +63,48 @@ def explore(records, resume):
         st.page_link(PROFILE, label="Record your preferences and strengths")
 
 
+def _official_reference(key, target):
+    if not key:
+        return None
+    try:
+        profile = OccupationDirectory().profile(key)
+    except CatalogError:
+        return None
+    if profile and normalize(profile["title"][:160]) == normalize(target):
+        return profile
+    return None
+
+
+def _goal_reference(values, record):
+    for key in ((record or {}).get("occupation_key"), st.session_state.get("planning_occupation_ref")):
+        if _official_reference(key, values["target"]):
+            return {"occupation_key": key}
+    return {}
+
+
 def goals(store, records, resume):
     target = st.session_state.get("planning_target", "")
     defaults = {"title": f"Explore {target}" if target else "", "target": target, "minutes": 60, "format": "Examples"}
     goal = editor(store, "goal", "Goal", GOAL_FIELDS, [row for row in records if row["kind"] == "goal"],
-                  key="planning_goals", defaults=defaults)
+                  key="planning_goals", defaults=defaults, extra=_goal_reference)
     if not goal:
         st.info("Save a goal to create, reorder, and track milestones.")
         return
     st.divider()
     st.subheader("Evidence and gaps")
+    official = _official_reference(goal.get("occupation_key"), goal["target"])
+    if official:
+        st.caption(f"Occupation reference · {official['source_name']} · {official['release']} · {official['region']}")
+        st.page_link("pages/12_Occupation_Explorer.py", label="View the source profile", query_params={"profile": official["key"]})
     opportunities = [row for row in records if row["kind"] == "opportunity"]
     opportunity = choose_record(opportunities, "Use a saved posting for suggestions", key=f"plan_posting_{goal['id']}",
                                 empty="Use the goal’s role or skill")
     if opportunity and opportunity.get("description"):
         requirements = analyze_role(opportunity["description"], records, resume).requirements
+    elif official:
+        requested = source_competencies(official)
+        requirements = compare_skills(requested, records, resume) if requested else ()
+        st.caption("Source competencies guide the plan. Use a saved posting for employer-specific requirements.")
     else:
         career = next((item for item in CAREERS.values() if item.title.casefold() == goal["target"].casefold()), None)
         requested = list(career.skills) if career else [(goal["target"], REQUIRED, "Skill chosen for this goal")]
@@ -85,6 +113,8 @@ def goals(store, records, resume):
         st.dataframe([{"Skill": item.skill, "Priority": item.priority, "Status": item.status,
                        "Why it matters": item.wording, "Evidence": item.evidence} for item in requirements],
                      hide_index=True, width="stretch")
+    elif official and not opportunity:
+        st.info("This source profile has no scored skill list. Review its published duties, link a posting, or add a milestone from your own evidence.")
     else:
         st.info("No catalog skills were identified in this posting. You can add milestones based on the wording.")
     tasks = sorted([row for row in records if row["kind"] == "task" and row.get("goal_id") == goal["id"]],
@@ -112,12 +142,17 @@ def goals(store, records, resume):
 def render(store):
     records = store.records()
     goal_id = st.query_params.get("goal")
+    source_key = st.query_params.get("occupation")
     if goal_id or st.query_params.get("view") == "goals" or st.query_params.get("target"):
         st.session_state["planning_view"] = "Goals and milestones"
         if goal_id:
             st.session_state["planning_goals_saved"] = goal_id
         if target := st.query_params.get("target"):
             st.session_state["planning_target"] = target[:160]
+            st.session_state.pop("planning_goals_record", None)
+            st.session_state.pop("planning_occupation_ref", None)
+            if _official_reference(source_key, target[:160]):
+                st.session_state["planning_occupation_ref"] = source_key
         st.query_params.clear()
     st.session_state.setdefault("planning_view", "Explore careers")
     view = st.segmented_control("Planning view", ("Explore careers", "Goals and milestones"),

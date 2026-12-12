@@ -49,7 +49,14 @@ function validPlan(plan) {
         typeof plan.paused === "boolean" && typeof plan.last === "string" &&
         Array.isArray(plan.completed) && plan.completed.every(id => typeof id === "string") &&
         plan.notes && typeof plan.notes === "object" && !Array.isArray(plan.notes) &&
-        Object.values(plan.notes).every(note => typeof note === "string");
+        Object.values(plan.notes).every(note => typeof note === "string") &&
+        (plan.assessments === undefined || Array.isArray(plan.assessments) &&
+            plan.assessments.length <= 40 && plan.assessments.every(validAssessment));
+}
+
+function validAssessment(item) {
+    return item && typeof item.lesson === "string" && typeof item.version === "string" &&
+        typeof item.correct === "boolean" && Number.isFinite(item.at) && Math.abs(item.at) <= 8.64e15;
 }
 
 export function findPlan(state, name = state.active) {
@@ -59,7 +66,7 @@ export function findPlan(state, name = state.active) {
 export function savePlan(state, profile) {
     const current = findPlan(state, profile.skill);
     if (current) Object.assign(current, profile);
-    else state.plans.push({...profile, completed: [], notes: {}, last: "", paused: false});
+    else state.plans.push({...profile, completed: [], notes: {}, assessments: [], last: "", paused: false});
     state.active = profile.skill;
     return findPlan(state);
 }
@@ -139,9 +146,45 @@ export function buildCourse(plan, catalog) {
             ],
         },
     ];
+    const syllabus = example?.syllabus;
+    if (syllabus) {
+        for (const module of modules) {
+            module.lessons = module.lessons.map(item => {
+                const authored = syllabus.lessons[item.id];
+                return {
+                    ...item, ...authored,
+                    takeaway: `${authored.objective} ${styleSteps[plan.style]}`,
+                };
+            });
+        }
+    }
     const lessons = modules.flatMap(module => module.lessons);
     const minutes = lessons.reduce((sum, item) => sum + item.minutes, 0);
-    return { modules, lessons, project, minutes, weeks: Math.max(1, Math.ceil(minutes / plan.minutes)), curated: Boolean(example?.principle), demo };
+    return {
+        modules, lessons, project, minutes, weeks: Math.max(1, Math.ceil(minutes / plan.minutes)),
+        curated: Boolean(example?.principle), demo, authored: Boolean(syllabus), version: syllabus?.version ?? "guided-v1",
+    };
+}
+
+export function recordAssessment(plan, course, lesson, answer, now = Date.now()) {
+    if (!lesson.quiz || !Number.isInteger(answer) || answer < 0 || answer >= lesson.quiz.options.length) {
+        return null;
+    }
+    const correct = answer === lesson.quiz.correct;
+    plan.assessments = [...(plan.assessments || []), {
+        lesson: lesson.id, version: course.version, correct, at: now,
+    }].slice(-40);
+    return correct;
+}
+
+export function assessmentSummary(plan, course) {
+    const eligible = new Map(course.lessons.filter(lesson => lesson.quiz).map(lesson => [lesson.id, lesson]));
+    const attempts = (plan.assessments || []).filter(item => item.version === course.version && eligible.has(item.lesson));
+    const latest = new Map(attempts.map(item => [item.lesson, item.correct]));
+    return {
+        attempts, total: eligible.size, correct: [...latest.values()].filter(Boolean).length,
+        revision: [...latest].filter(([, correct]) => !correct).map(([id]) => eligible.get(id)),
+    };
 }
 
 export function nextLesson(plan, course) {

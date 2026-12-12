@@ -15,6 +15,7 @@ REPORTS = {
     "Application tracker": {"opportunity"},
     "Drafts and interview practice": {"material", "interview"},
     "Career journal": {"journal"},
+    "Saved and custom occupations": {"occupation", "custom_occupation"},
 }
 
 
@@ -60,6 +61,8 @@ def render(store):
             store.reset()
             remove_reviewed_resume()
             st.session_state.pop(MATCH_JOB_INPUT, None)
+            for key in ("occupation_recent", "occupation_search", "occupation_query_context", "occupation_comparison_keys"):
+                st.session_state.pop(key, None)
             st.session_state["career_notice"] = "Career records cleared."
             st.rerun()
 
